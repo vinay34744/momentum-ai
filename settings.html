@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-level="intermediate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Settings — Theme, learning level, backup & restore, and clean fresh start reset.">
+    <title>Settings — Momentum AI</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#faf9f6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="settings">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="shared-header-slot"></div>
+
+    <div class="app-body-wrapper">
+        <div class="app-body">
+            <div id="shared-sidebar-slot"></div>
+
+            <main id="main-content" class="app-main">
+                <section id="view-settings" class="view-panel active" aria-label="Settings">
+                    <div class="panel-header section-spacing">
+                        <div>
+                            <h1 class="heading-display">Settings</h1>
+                            <p class="text-secondary text-small mt-xs">Manage appearance, study targets, local backups, and fresh-start reset.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2 gap-lg section-spacing">
+                        <section class="card">
+                            <h2 class="heading-subheading mb-md">Profile</h2>
+                            <form id="form-settings-profile" novalidate>
+                                <div class="form-group mb-sm"><label for="settings-input-name" class="form-label">Name</label><input type="text" id="settings-input-name" class="form-input" maxlength="40"></div>
+                                <div class="grid grid-2 gap-sm mb-sm">
+                                    <div class="form-group"><label for="settings-input-usertype" class="form-label">Role</label><select id="settings-input-usertype" class="form-select"><option value="Student">Student</option><option value="Working Professional">Working Professional</option><option value="Other">Other</option></select></div>
+                                    <div class="form-group"><label for="settings-input-level" class="form-label">Learning Level</label><select id="settings-input-level" class="form-select"><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></div>
+                                </div>
+                                <div class="grid grid-3 gap-sm mb-md">
+                                    <div class="form-group"><label for="settings-input-waketime" class="form-label">Wake</label><input type="time" id="settings-input-waketime" class="form-input"></div>
+                                    <div class="form-group"><label for="settings-input-sleeptime" class="form-label">Sleep</label><input type="time" id="settings-input-sleeptime" class="form-input"></div>
+                                    <div class="form-group"><label for="settings-input-focus" class="form-label">Best Time</label><select id="settings-input-focus" class="form-select"><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option><option value="It varies">It varies</option></select></div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+                            </form>
+                        </section>
+
+                        <section class="card">
+                            <h2 class="heading-subheading mb-md">Study Preferences</h2>
+                            <form id="form-settings-academic" novalidate>
+                                <div class="form-group mb-sm"><label for="settings-input-target-exam" class="form-label">Target Exam or Milestone (Optional)</label><input type="text" id="settings-input-target-exam" class="form-input" placeholder="e.g. Term Finals"></div>
+                                <div class="form-group mb-sm"><label for="settings-input-exam-date" class="form-label">Target Date (Optional)</label><input type="date" id="settings-input-exam-date" class="form-input"></div>
+                                <div class="grid grid-2 gap-sm mb-md">
+                                    <div class="form-group"><label for="settings-input-daily-study-target" class="form-label">Daily Study Goal (hrs)</label><input type="number" id="settings-input-daily-study-target" class="form-input" min="0.5" max="12" step="0.5" value="2"></div>
+                                    <div class="form-group"><label for="settings-input-session-len" class="form-label">Session Length (min)</label><input type="number" id="settings-input-session-len" class="form-input" min="15" max="180" step="15" value="45"></div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">Save Preferences</button>
+                            </form>
+                        </section>
+                    </div>
+
+                    <section class="card section-spacing">
+                        <h2 class="heading-subheading mb-md">Appearance &amp; Accessibility</h2>
+                        <div class="grid grid-2 gap-md">
+                            <div class="form-group">
+                                <label for="settings-select-theme" class="form-label">Theme</label>
+                                <select id="settings-select-theme" class="form-select">
+                                    <option value="light">Warm Light (Default)</option>
+                                    <option value="dark">Calm Dark</option>
+                                    <option value="system">System Preference</option>
+                                    <option value="high-contrast">High Contrast</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="settings-toggle-reduced-motion" class="form-label">Animations</label>
+                                <select id="settings-toggle-reduced-motion" class="form-select">
+                                    <option value="false">Standard Smooth Transitions</option>
+                                    <option value="true">Reduced Motion</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card section-spacing">
+                        <h2 class="heading-subheading mb-xs">Backup, Export &amp; Fresh Start</h2>
+                        <p class="text-secondary text-small mb-md">Your data lives locally on this device. Export backups anytime, or perform a clean reset to start completely empty.</p>
+                        <div class="btn-group mb-sm">
+                            <button type="button" id="btn-settings-export-json" class="btn btn-primary btn-sm">Export Backup (.json)</button>
+                            <label for="input-settings-import-json" class="btn btn-secondary btn-sm" style="cursor:pointer;">Restore Backup</label>
+                            <input type="file" id="input-settings-import-json" accept="application/json" class="sr-only">
+                            <button type="button" id="btn-settings-export-ics" class="btn btn-secondary btn-sm">Export Timetable (.ics)</button>
+                            <button type="button" id="btn-settings-reset-onboarding" class="btn btn-secondary btn-sm">Re-run Setup</button>
+                            <button type="button" id="btn-settings-clear-data" class="btn btn-danger btn-sm">Clear All Data (Fresh Start)</button>
+                        </div>
+                    </section>
+
+                    <section class="card advanced-only">
+                        <div class="flex-header mb-md">
+                            <div>
+                                <h2 class="heading-subheading">Local Data Summary</h2>
+                                <p class="text-secondary text-xs">Schema <span id="stat-schema-version" class="text-mono">1.2.0</span> &bull; <span id="stat-storage-key" class="text-mono">Key: momentumAI</span> &bull; <span id="stat-total-records" class="text-mono">0</span> records</p>
+                            </div>
+                        </div>
+                        <div class="table-container mb-md">
+                            <table class="data-table">
+                                <thead><tr><th>Collection</th><th>Structure</th><th>Count</th></tr></thead>
+                                <tbody id="domain-collections-tbody"></tbody>
+                            </table>
+                        </div>
+                        <label for="state-json-inspector" class="form-label text-small">Local Storage JSON (Read-Only)</label>
+                        <textarea id="state-json-inspector" class="code-textarea" readonly rows="7"></textarea>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="modal-clear-data" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-clear-data-title">
+        <div class="modal-card modal-card-sm">
+            <div class="modal-header"><h3 class="heading-heading text-danger" id="modal-clear-data-title">Start Completely Fresh?</h3><button type="button" id="btn-clear-data-close" class="btn-close" aria-label="Close modal">&times;</button></div>
+            <div class="modal-body">
+                <p class="body-text text-secondary mb-md">This clears all tasks, subjects, timetable classes, study sessions, and logs from this browser. Refreshing will keep your workspace completely empty.</p>
+                <div class="form-group mb-md"><label for="input-clear-confirm" class="form-label text-small">Type <strong>DELETE</strong> to confirm:</label><input type="text" id="input-clear-confirm" class="form-input" placeholder="DELETE"></div>
+                <div class="modal-footer"><button type="button" id="btn-clear-data-cancel" class="btn btn-secondary">Cancel</button><button type="button" id="btn-clear-data-confirm" class="btn btn-danger" disabled>Clear All Data</button></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer"><div class="footer-container"><span>&copy; Momentum AI</span><div class="footer-links"><a href="index.html">Today</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></div></footer>
+    <div id="shared-bottom-nav-slot"></div>
+
+    <script src="js/script.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

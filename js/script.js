@@ -1,7 +1,7 @@
 /**
- * Momentum AI — Phase 0–6 State Engine & Storage Architecture
+ * Momentum AI — Core State Engine, Storage Architecture & Feature Controllers
  * Tagline: Execution Over Intention
- * Schema Version: 1.1.0
+ * Schema Version: 1.2.0
  * LocalStorage Key: momentumAI
  */
 
@@ -12,7 +12,21 @@
 // --------------------------------------------------------------------------
 const SCHEMA_VERSION = "1.2.0";
 const STORAGE_KEY = "momentumAI";
+const DEMO_STORAGE_KEY = "momentumAI_demo";
+const DEMO_FLAG_KEY = "momentumAI_demo_active";
 const CORRUPTED_BACKUP_KEY = "momentumAI_corrupted_backup";
+
+function isDemoMode() {
+    try {
+        return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(DEMO_FLAG_KEY) === '1';
+    } catch (_) {
+        return false;
+    }
+}
+
+function getActiveStorageKey() {
+    return isDemoMode() ? DEMO_STORAGE_KEY : STORAGE_KEY;
+}
 
 /**
  * Goal-Specific Presets Configuration (Phase 0 Foundation)
@@ -61,8 +75,10 @@ function createInitialState() {
             wakeTime: "07:00",
             sleepTime: "23:00",
             peakFocusTime: "Morning",
+            learningLevel: "Intermediate",
             availableTime: "",
             onboardingCompleted: false,
+            cleanInitialized: true,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
         },
@@ -91,7 +107,20 @@ function createInitialState() {
         waterLogs: [],            // { id, date, amountMl, targetMl, entries }
         exerciseLogs: [],         // { id, date, type, durationMinutes, intensity, notes, createdAt }
         moodLogs: [],             // { id, date, moodRating, energyLevel, label, notes, createdAt }
-        reminders: [],            // { id, title, category, dateTime, linkedTaskId, linkedGoalId, enabled, handled, createdAt, updatedAt }
+        reminders: [],            // { id, title, category, dateTime, linkedTaskId, linkedGoalId, enabled, handled, lastAlertedMinute, dismissedAt, createdAt, updatedAt }
+        focusSessions: [],        // { id, taskId, taskTitle, startTime, endTime, elapsedMinutes, targetMinutes, status, createdAt }
+        recoveryPlans: [],        // { id, taskId, taskTitle, estimatedMinutes, proposedStart, proposedEnd, reason, status, approved, createdAt }
+        gamification: {
+            xp: 0,
+            level: 1,
+            earnedBadges: [],
+            unlockedAchievementIds: [],
+            completedQuests: [],
+            completedChapters: [],
+            completedRevisions: 0,
+            habitStreak: 0,
+            weeklyGoalTasks: 10
+        },
         // Phase 6: Weekly academic timetable (institution-agnostic recurring schedule)
         timetable: {
             institution: "",      // free text — any school/college/university
@@ -101,18 +130,41 @@ function createInitialState() {
             entries: []           // { id, day, startTime, endTime, title, subjectId, type, classroom, notes, createdAt, updatedAt }
         },
         settings: {
-            theme: "system",      // "light" | "dark" | "system"
+            theme: "light",       // "light" | "dark" | "system" | "high-contrast"
             reducedMotion: false,
             notificationsEnabled: false,
-            soundEnabled: true
+            soundEnabled: true,
+            guardianMode: false
         }
     };
 }
 
 /**
- * Current in-memory application state singleton
+ * Current in-memory application state singleton (var for global/VM access)
  */
-let appState = createInitialState();
+var appState = createInitialState();
+
+/**
+ * Formats a Date object as local YYYY-MM-DD (avoids UTC midnight drift in IST/other timezones)
+ */
+function formatLocalDate(dateObj = new Date()) {
+    const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+/**
+ * Formats a Date object as local YYYY-MM-DDTHH:MM for datetime-local comparison
+ */
+function formatLocalDateTime(dateObj = new Date()) {
+    const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+    const datePart = formatLocalDate(d);
+    const hours = String(d.getHours()).padStart(2, '0');
+    const mins = String(d.getMinutes()).padStart(2, '0');
+    return `${datePart}T${hours}:${mins}`;
+}
 
 // --------------------------------------------------------------------------
 // 3. UTILITY FUNCTIONS
@@ -224,7 +276,8 @@ function validateAppState(data) {
     const requiredArrays = [
         'goals', 'tasks', 'accountabilityRecords', 'subjects', 'chapters',
         'studySessions', 'studyPlans', 'mockTests', 'habits', 'sleepLogs', 
-        'waterLogs', 'exerciseLogs', 'moodLogs', 'reminders'
+        'waterLogs', 'exerciseLogs', 'moodLogs', 'reminders',
+        'focusSessions', 'recoveryPlans'
     ];
 
     for (const key of requiredArrays) {
@@ -234,8 +287,25 @@ function validateAppState(data) {
         }
     }
 
+    if (!data.gamification || typeof data.gamification !== 'object') {
+        data.gamification = createInitialState().gamification;
+    } else {
+        if (typeof data.gamification.xp !== 'number') data.gamification.xp = 0;
+        if (typeof data.gamification.level !== 'number' || data.gamification.level < 1) data.gamification.level = 1;
+        if (!Array.isArray(data.gamification.earnedBadges)) data.gamification.earnedBadges = [];
+        if (!Array.isArray(data.gamification.unlockedAchievementIds)) data.gamification.unlockedAchievementIds = [];
+        if (!Array.isArray(data.gamification.completedQuests)) data.gamification.completedQuests = [];
+        if (!Array.isArray(data.gamification.completedChapters)) data.gamification.completedChapters = [];
+        if (typeof data.gamification.completedRevisions !== 'number') data.gamification.completedRevisions = 0;
+        if (typeof data.gamification.habitStreak !== 'number') data.gamification.habitStreak = 0;
+        if (typeof data.gamification.weeklyGoalTasks !== 'number') data.gamification.weeklyGoalTasks = 10;
+    }
+
     if (!data.profile || typeof data.profile !== 'object') {
         data.profile = createInitialState().profile;
+    }
+    if (!['Beginner', 'Intermediate', 'Advanced'].includes(data.profile.learningLevel)) {
+        data.profile.learningLevel = 'Intermediate';
     }
 
     if (!data.academicProfile || typeof data.academicProfile !== 'object') {
@@ -356,16 +426,14 @@ function validateAppState(data) {
 }
 
 /**
- * Migration engine architecture for current and future schema versions.
+ * Migration engine architecture for current and future schema versions (Current: 1.2.0).
  * Discovers schema version state:
  * - Case A: No state -> returns { status: 'NO_STATE', state: createInitialState() }
- * - Case B: Older schema version (< 1.1.0):
- *     - If explicit handler exists in SCHEMA_MIGRATION_REGISTRY: transforms and returns { status: 'MIGRATED', state: migratedState }.
- *       e.g. "1.0.0" → "1.1.0" adds timetable object preserving all existing data.
- *     - If NO explicit handler exists: treats as unsupported older schema. Returns { status: 'UNSUPPORTED_OLD_VERSION', state: rawData, version: currentVersion }.
- *       IMPORTANT: Raw state is preserved safely without fabricating a version string upgrade.
- * - Case C: Current schema 1.1.0 -> returns { status: 'CURRENT', state: rawData }.
- * - Case D: Unknown/Future schema (> 1.1.0) -> returns { status: 'FUTURE_VERSION', state: rawData, version: currentVersion }.
+ * - Case B: Older schema version (< 1.2.0):
+ *     - Runs registered migration chain (1.0.0 -> 1.1.0 -> 1.2.0) preserving all user data.
+ *     - If NO explicit handler exists: treats as unsupported older schema without fabricating upgrades.
+ * - Case C: Current schema 1.2.0 -> returns { status: 'CURRENT', state: rawData }.
+ * - Case D: Unknown/Future schema (> 1.2.0) -> returns { status: 'FUTURE_VERSION', state: rawData, version: currentVersion }.
  * - Case E: Invalid/Corrupted state -> handled by loadAppState with backup recovery key.
  */
 function migrateAppState(rawData, targetVersion = SCHEMA_VERSION) {
@@ -412,9 +480,62 @@ function migrateAppState(rawData, targetVersion = SCHEMA_VERSION) {
 /**
  * Loads and parses application state from LocalStorage safely
  */
-function loadAppState() {
+/**
+ * Detects leftover auto-seeded B1 demo data from earlier builds
+ * (which previously auto-populated 10 B1 subjects + 4 pre-completed chapters).
+ */
+function hasLegacyAutoSeededDemoData(state) {
+    if (!state || typeof state !== 'object') return false;
+    if (state.profile && state.profile.cleanInitialized === true) return false;
+    const chapters = Array.isArray(state.chapters) ? state.chapters : [];
+    const subjects = Array.isArray(state.subjects) ? state.subjects : [];
+    const hasSeededChapters = chapters.some(c =>
+        c && c.status === 'completed' &&
+        (c.name === 'Matrices & Linear Algebra' || c.name === 'Robot Kinematics' || c.name === 'Control Structures & Loops')
+    );
+    const hasSeededSubjects = subjects.some(s => s && (s.name === 'AP-Robo B' || s.name === 'Maths 1 - B' || s.name === 'PSP B'));
+    const hasDemoFlag = !!(state.settings && state.settings.isSampleDataLoaded === true);
+    return (hasSeededChapters && hasSeededSubjects) || hasDemoFlag;
+}
+
+/**
+ * Complete or progress-only reset mechanism.
+ * Clears XP, level, badges, quests, study history, and optionally timetable & subjects.
+ */
+function resetAllUserData({ includeTimetableAndSubjects = true } = {}) {
+    localStorage.removeItem(DEMO_STORAGE_KEY);
+    localStorage.removeItem(CORRUPTED_BACKUP_KEY);
     try {
-        const rawJson = localStorage.getItem(STORAGE_KEY);
+        if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(DEMO_FLAG_KEY);
+    } catch (_) {}
+
+    const prevTimetable = appState && appState.timetable ? JSON.parse(JSON.stringify(appState.timetable)) : null;
+    const prevSubjects = appState && Array.isArray(appState.subjects) ? JSON.parse(JSON.stringify(appState.subjects)) : [];
+
+    localStorage.removeItem(STORAGE_KEY);
+    appState = createInitialState();
+
+    if (!includeTimetableAndSubjects) {
+        if (prevTimetable) appState.timetable = prevTimetable;
+        appState.subjects = prevSubjects;
+    }
+
+    saveAppState(appState);
+    applyTheme(appState.settings.theme);
+    applyLearningLevel(appState.profile.learningLevel);
+    closeAllOpenModals();
+    renderAllUI();
+    checkOnboardingState();
+    if (typeof renderAchievementsPage === 'function') renderAchievementsPage();
+    if (typeof renderProfilePage === 'function') renderProfilePage();
+    showToast("All locally stored progress has been reset to a fresh start.", "success");
+    return appState;
+}
+
+function loadAppState() {
+    const activeKey = getActiveStorageKey();
+    try {
+        const rawJson = localStorage.getItem(activeKey);
         if (!rawJson) {
             console.log("[Storage] Case A: No existing data found. Initializing new default state.");
             appState = createInitialState();
@@ -423,6 +544,14 @@ function loadAppState() {
         }
 
         const parsed = JSON.parse(rawJson);
+
+        // Scrub legacy auto-seeded B1 demo chapters/subjects so existing browsers start genuinely clean
+        if (hasLegacyAutoSeededDemoData(parsed)) {
+            console.log("[Storage] Cleared legacy auto-seeded demo data for a clean first-time experience.");
+            appState = createInitialState();
+            saveAppState(appState);
+            return appState;
+        }
         const migrationResult = migrateAppState(parsed, SCHEMA_VERSION);
 
         if (migrationResult.status === 'FUTURE_VERSION') {
@@ -457,8 +586,8 @@ function loadAppState() {
         // Preserve raw corrupted data to recovery key (momentumAI_corrupted_backup)
         // NOTE: momentumAI_corrupted_backup is a recovery-only key and NOT an app state store.
         try {
-            const corruptedRaw = localStorage.getItem(STORAGE_KEY);
-            if (corruptedRaw) {
+            const corruptedRaw = localStorage.getItem(activeKey);
+            if (corruptedRaw && activeKey === STORAGE_KEY) {
                 localStorage.setItem(CORRUPTED_BACKUP_KEY, corruptedRaw);
                 console.info(`[Storage] Recovery: Raw corrupted string backed up to '${CORRUPTED_BACKUP_KEY}'`);
             }
@@ -488,49 +617,189 @@ function saveAppState(state = appState) {
             state.profile.updatedAt = new Date().toISOString();
         }
         const json = JSON.stringify(state, null, 2);
-        localStorage.setItem(STORAGE_KEY, json);
+        localStorage.setItem(getActiveStorageKey(), json);
         updateInspectorUI();
+        if (typeof updateHeaderHud === 'function') updateHeaderHud();
         return true;
     } catch (error) {
         console.error("[Storage] Failed to save state to LocalStorage.", error);
         return false;
     }
 }
-function resetAppState() {
-    if (confirm("Are you sure you want to reset all Momentum AI state data? This will clear local data.")) {
-        localStorage.removeItem(STORAGE_KEY);
-        appState = createInitialState();
-        saveAppState(appState);
-        applyTheme(appState.settings.theme);
-        // Reset task planner view state so stale UI state doesn't persist
-        if (typeof taskPlannerState !== 'undefined') {
-            taskPlannerState.datePreset = 'today';
-            taskPlannerState.selectedDate = null;
-            taskPlannerState.statusFilter = 'all';
-            taskPlannerState.searchQuery = '';
-            taskPlannerState.editingTaskId = null;
-            taskPlannerState.pendingDeleteId = null;
-        }
-        // Reset timetable view state
-        if (typeof ttState !== 'undefined') {
-            ttState.activeDay = null;
-            ttState.activeSubTab = 'timetable';
-            ttState.editingEntryId = null;
-            ttState.pendingDeleteEntryId = null;
-        }
-        // Close any open modals
-        ['modal-task-form','modal-task-delete','modal-tt-entry-form','modal-tt-entry-delete'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) { el.classList.add('hidden'); el.setAttribute('aria-hidden','true'); }
+
+/**
+ * In-app Toast Notification System (replaces blocking alert() dialogs)
+ */
+function showToast(message, type = 'info', options = {}) {
+    if (typeof document === 'undefined' || !document.body) return;
+    let container = document.getElementById('momentum-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'momentum-toast-container';
+        container.className = 'toast-container';
+        container.setAttribute('aria-live', 'polite');
+        container.setAttribute('aria-atomic', 'false');
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast-item toast-${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = String(message || '');
+    toast.appendChild(msgSpan);
+
+    const actions = document.createElement('div');
+    actions.className = 'toast-actions';
+
+    if (typeof options.onUndo === 'function') {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'btn btn-secondary btn-sm';
+        undoBtn.textContent = options.undoLabel || 'Undo';
+        undoBtn.addEventListener('click', () => {
+            options.onUndo();
+            toast.remove();
         });
-        renderAllUI();
-        checkOnboardingState();
-        alert("State successfully reset to initial defaults.");
+        actions.appendChild(undoBtn);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-close';
+    closeBtn.setAttribute('aria-label', 'Dismiss notification');
+    closeBtn.innerHTML = '&times;';
+    closeBtn.addEventListener('click', () => toast.remove());
+    actions.appendChild(closeBtn);
+
+    toast.appendChild(actions);
+    container.appendChild(toast);
+
+    const duration = typeof options.duration === 'number' ? options.duration : 4200;
+    if (duration > 0) {
+        setTimeout(() => {
+            if (toast.parentNode) toast.remove();
+        }, duration);
     }
 }
 
+/**
+ * Accessible In-App Confirmation Modal (replaces blocking confirm() dialogs)
+ */
+function showConfirmModal({ title = 'Confirm Action', message = '', confirmText = 'Confirm', cancelText = 'Cancel', danger = false, onConfirm = null } = {}) {
+    if (typeof document === 'undefined' || !document.body) {
+        if (typeof onConfirm === 'function') onConfirm();
+        return;
+    }
+
+    let modal = document.getElementById('modal-global-confirm');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modal-global-confirm';
+        modal.className = 'modal-backdrop hidden';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'global-confirm-title');
+        modal.innerHTML = `
+            <div class="modal-card modal-card-sm">
+                <div class="modal-header">
+                    <h3 class="heading-heading" id="global-confirm-title">Confirm</h3>
+                    <button type="button" id="btn-global-confirm-close" class="btn-close" aria-label="Close confirmation">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="body-text text-secondary mb-md" id="global-confirm-message"></p>
+                    <div class="modal-footer">
+                        <button type="button" id="btn-global-confirm-cancel" class="btn btn-secondary">Cancel</button>
+                        <button type="button" id="btn-global-confirm-ok" class="btn btn-primary">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    const titleEl = document.getElementById('global-confirm-title');
+    const msgEl = document.getElementById('global-confirm-message');
+    const okBtn = document.getElementById('btn-global-confirm-ok');
+    const cancelBtn = document.getElementById('btn-global-confirm-cancel');
+    const closeBtn = document.getElementById('btn-global-confirm-close');
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    if (okBtn) {
+        okBtn.textContent = confirmText;
+        okBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+    }
+    if (cancelBtn) cancelBtn.textContent = cancelText;
+
+    const close = () => {
+        modal.classList.add('hidden');
+        modal.setAttribute('aria-hidden', 'true');
+    };
+
+    if (okBtn) {
+        okBtn.onclick = () => {
+            close();
+            if (typeof onConfirm === 'function') onConfirm();
+        };
+    }
+    if (cancelBtn) cancelBtn.onclick = close;
+    if (closeBtn) closeBtn.onclick = close;
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    if (okBtn) okBtn.focus();
+}
+
+function executeResetAppState() {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(DEMO_STORAGE_KEY);
+    localStorage.removeItem(CORRUPTED_BACKUP_KEY);
+    try {
+        if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(DEMO_FLAG_KEY);
+    } catch (_) {}
+    appState = createInitialState();
+    saveAppState(appState);
+    applyTheme(appState.settings.theme);
+    applyLearningLevel(appState.profile.learningLevel);
+    if (typeof taskPlannerState !== 'undefined') {
+        taskPlannerState.datePreset = 'today';
+        taskPlannerState.selectedDate = null;
+        taskPlannerState.statusFilter = 'all';
+        taskPlannerState.searchQuery = '';
+        taskPlannerState.editingTaskId = null;
+        taskPlannerState.pendingDeleteId = null;
+    }
+    if (typeof ttState !== 'undefined') {
+        ttState.activeDay = null;
+        ttState.activeSubTab = 'timetable';
+        ttState.editingEntryId = null;
+        ttState.pendingDeleteEntryId = null;
+    }
+    closeAllOpenModals();
+    renderAllUI();
+    checkOnboardingState();
+    showToast("Fresh start complete. All data has been cleared.", "success");
+}
+
+function resetAppState(skipConfirm = false) {
+    if (skipConfirm === true) {
+        executeResetAppState();
+        return;
+    }
+    showConfirmModal({
+        title: "Reset Momentum AI Data?",
+        message: "This will clear your local tasks, goals, timetable, and logs and restore initial defaults.",
+        confirmText: "Reset Data",
+        danger: true,
+        onConfirm: executeResetAppState
+    });
+}
+
 // --------------------------------------------------------------------------
-// 6. THEME MANAGEMENT
+// 6. THEME & LEARNING LEVEL MANAGEMENT
 // --------------------------------------------------------------------------
 function getSystemTheme() {
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -538,11 +807,21 @@ function getSystemTheme() {
 
 function applyTheme(themeChoice) {
     const htmlElem = document.documentElement;
-    if (themeChoice === 'light' || themeChoice === 'dark') {
-        htmlElem.setAttribute('data-theme', themeChoice);
+    const valid = ['light', 'dark', 'system', 'high-contrast'];
+    const resolved = valid.includes(themeChoice) ? themeChoice : 'light';
+    htmlElem.setAttribute('data-theme', resolved);
+    if (appState && appState.settings && appState.settings.reducedMotion) {
+        htmlElem.setAttribute('data-reduced-motion', 'true');
     } else {
-        htmlElem.setAttribute('data-theme', 'system');
+        htmlElem.removeAttribute('data-reduced-motion');
     }
+}
+
+function applyLearningLevel(levelChoice) {
+    const htmlElem = document.documentElement;
+    const normalized = String(levelChoice || 'Intermediate').toLowerCase();
+    const resolved = ['beginner', 'intermediate', 'advanced'].includes(normalized) ? normalized : 'intermediate';
+    htmlElem.setAttribute('data-level', resolved);
 }
 
 function initThemeSelector() {
@@ -618,21 +897,77 @@ function getTodayDateString() {
     return getIsoTodayDate();
 }
 
+function hasAnyUserData(state = appState) {
+    if (!state) return false;
+    return (
+        (Array.isArray(state.tasks) && state.tasks.length > 0) ||
+        (Array.isArray(state.subjects) && state.subjects.length > 0) ||
+        (Array.isArray(state.goals) && state.goals.length > 0) ||
+        (state.timetable && Array.isArray(state.timetable.entries) && state.timetable.entries.length > 0) ||
+        (Array.isArray(state.studySessions) && state.studySessions.length > 0) ||
+        (Array.isArray(state.habits) && state.habits.length > 0)
+    );
+}
+
+function skipOnboarding() {
+    if (!appState.profile) appState.profile = createInitialState().profile;
+    appState.profile.onboardingCompleted = true;
+    appState.profile.updatedAt = new Date().toISOString();
+    saveAppState();
+    checkOnboardingState();
+    renderAllUI();
+    showToast("You're all set! Add your subjects, classes, or tasks whenever you're ready.", "info");
+}
+
 function renderDashboard() {
-    const userName = (appState.profile && appState.profile.name) ? appState.profile.name : "User";
-    const greetingText = `${getGreetingByTime()}, ${userName}.`;
-    
+    const userName = (appState.profile && appState.profile.name && appState.profile.name.trim()) ? appState.profile.name.trim() : "";
+    const greetingText = userName ? `${getGreetingByTime()}, ${userName}` : `${getGreetingByTime()}`;
+
     const elGreeting = document.getElementById('dash-greeting');
     const elDate = document.getElementById('dash-current-date');
-    
     if (elGreeting) elGreeting.textContent = greetingText;
     if (elDate) elDate.textContent = getFormattedLocalDate();
+
+    const welcomeEmpty = document.getElementById('dash-welcome-empty');
+    const activeWorkspace = document.getElementById('dash-active-workspace');
+    const hasData = hasAnyUserData(appState);
+
+    if (welcomeEmpty && activeWorkspace) {
+        welcomeEmpty.classList.toggle('hidden', hasData);
+        activeWorkspace.classList.toggle('hidden', !hasData);
+    }
 
     renderDashboardCurrentFocus();
     renderDashboardTodayOverview();
     renderDashboardTodayTasks();
     renderDashboardTodaySchedule();
     renderDashboardGoals();
+    renderDashboardNextActivity();
+
+    if (typeof updateHeaderHud === 'function') updateHeaderHud();
+}
+
+function renderDashboardNextActivity() {
+    const elNextTitle = document.getElementById('dash-next-activity-title');
+    const elNextMeta = document.getElementById('dash-next-activity-meta');
+    if (!elNextTitle || !elNextMeta) return;
+
+    const nextClass = typeof getNextTimetableEntry === 'function' ? getNextTimetableEntry() : null;
+    const todayStr = getIsoTodayDate();
+    const pendingToday = (appState.tasks || []).filter(t => t.date === todayStr && t.status === 'planned');
+
+    if (nextClass) {
+        elNextTitle.textContent = `Next class: ${nextClass.title}`;
+        elNextMeta.textContent = `${formatTimeDisplay(nextClass.startTime)}${nextClass.endTime ? ' – ' + formatTimeDisplay(nextClass.endTime) : ''}${nextClass.classroom ? ' • ' + nextClass.classroom : ''}`;
+    } else if (pendingToday.length > 0) {
+        elNextTitle.textContent = `Next task: ${pendingToday[0].title}`;
+        elNextMeta.textContent = pendingToday[0].startTime
+            ? `Scheduled at ${formatTimeDisplay(pendingToday[0].startTime)} • ${pendingToday[0].category || 'Study'}`
+            : `Pending for today • ${pendingToday[0].category || 'Study'}`;
+    } else {
+        elNextTitle.textContent = 'All clear for now';
+        elNextMeta.textContent = 'Add a study task, start a focus session, or explore Study Help.';
+    }
 }
 
 function renderDashboardCurrentFocus() {
@@ -733,16 +1068,22 @@ function renderDashboardTodayTasks() {
                   })()
                 : '';
             return `
-                <div class="dash-task-row status-${task.status || 'planned'}">
+                <div class="dash-task-row status-${escapeHtml(task.status || 'planned')}">
                     <span class="dash-task-title">${escapeHtml(task.title)}</span>
                     <div class="dash-task-badges">
-                        ${timePart ? `<span class="text-caption text-muted">${task.startTime}${task.endTime ? ' – ' + task.endTime : ''}</span>` : ''}
-                        <span class="priority-badge priority-${task.priority || 'medium'}">${task.priority || 'medium'}</span>
-                        <span class="status-badge status-${task.status || 'planned'}">${statusLabel[task.status] || 'Planned'}</span>
+                        ${timePart ? `<span class="text-caption text-muted">${escapeHtml(task.startTime)}${task.endTime ? ' – ' + escapeHtml(task.endTime) : ''}</span>` : ''}
+                        <span class="priority-badge priority-${escapeHtml(task.priority || 'medium')}">${escapeHtml(task.priority || 'medium')}</span>
+                        <span class="status-badge status-${escapeHtml(task.status || 'planned')}">${escapeHtml(statusLabel[task.status] || 'Planned')}</span>
+                        ${task.status === 'planned' ? `<button class="task-action-btn action-complete dash-complete-task" data-task-id="${escapeHtml(task.id)}" aria-label="Complete ${escapeHtml(task.title)}">✓ Done</button>` : ''}
                     </div>
                 </div>
             `;
         }).join('');
+        container.querySelectorAll('.dash-complete-task').forEach(button => {
+            button.addEventListener('click', () => {
+                setTaskStatus(button.dataset.taskId, 'completed');
+            });
+        });
     } else {
         container.innerHTML = `
             <div class="empty-state" style="padding: var(--space-8) var(--space-4);">
@@ -834,12 +1175,12 @@ function renderDashboardGoals() {
         container.innerHTML = goals.map(g => `
             <div class="preset-card mb-xs">
                 <div class="preset-header">
-                    <span class="preset-title">${g.title}</span>
-                    <span class="nav-tag">${g.type || 'General'} &bull; ${g.priority || 'Medium'} Priority</span>
+                    <span class="preset-title">${escapeHtml(g.title || 'Untitled Goal')}</span>
+                    <span class="nav-tag">${escapeHtml(g.type || 'General')} &bull; ${escapeHtml(g.priority || 'Medium')} Priority</span>
                 </div>
                 <div class="text-caption text-secondary mt-xs">
-                    ${g.target ? `Target: ${g.target}` : 'No target metric set'} 
-                    ${g.deadline ? ` &bull; Deadline: ${g.deadline}` : ''}
+                    ${g.target ? `Target: ${escapeHtml(g.target)}` : 'No target metric set'}
+                    ${g.deadline ? ` &bull; Deadline: ${escapeHtml(g.deadline)}` : ''}
                 </div>
             </div>
         `).join('');
@@ -914,9 +1255,9 @@ function renderDomainCollectionsTable() {
 
     tbody.innerHTML = collections.map(col => `
         <tr>
-            <td style="font-weight: 500;">${col.name}</td>
-            <td style="font-family: var(--font-family-mono); font-size: 0.75rem; color: var(--color-text-secondary);">${col.schema}</td>
-            <td style="font-weight: 600; color: var(--color-brand);">${col.count}</td>
+            <td style="font-weight: 500;">${escapeHtml(col.name)}</td>
+            <td style="font-family: var(--font-family-mono); font-size: 0.75rem; color: var(--color-text-secondary);">${escapeHtml(col.schema)}</td>
+            <td style="font-weight: 600; color: var(--color-brand);">${escapeHtml(String(col.count))}</td>
         </tr>
     `).join('');
 }
@@ -930,11 +1271,11 @@ function renderGoalPresetsList() {
         return `
             <div class="preset-card">
                 <div class="preset-header">
-                    <span class="preset-title">${key} — ${preset.name}</span>
-                    <span class="nav-tag">${preset.category}</span>
+                    <span class="preset-title">${escapeHtml(key)} — ${escapeHtml(preset.name)}</span>
+                    <span class="nav-tag">${escapeHtml(preset.category)}</span>
                 </div>
                 <div class="preset-tags">
-                    ${preset.subjects.map(s => `<span class="preset-tag">${s}</span>`).join('')}
+                    ${preset.subjects.map(s => `<span class="preset-tag">${escapeHtml(s)}</span>`).join('')}
                 </div>
             </div>
         `;
@@ -1119,7 +1460,8 @@ let draftProfile = {
     availableTime: "",
     wakeTime: "07:00",
     sleepTime: "23:00",
-    peakFocusTime: "Morning"
+    peakFocusTime: "Morning",
+    learningLevel: "Intermediate"
 };
 let draftGoal = {
     title: "",
@@ -1147,6 +1489,7 @@ function startOnboarding() {
         draftProfile.wakeTime = appState.profile.wakeTime || "07:00";
         draftProfile.sleepTime = appState.profile.sleepTime || "23:00";
         draftProfile.peakFocusTime = appState.profile.peakFocusTime || "Morning";
+        draftProfile.learningLevel = appState.profile.learningLevel || "Intermediate";
     }
 
     if (appState.goals && appState.goals.length > 0) {
@@ -1188,15 +1531,19 @@ function startOnboarding() {
     syncOptionCards('primary-goal-options', draftProfile.primaryGoal);
     syncOptionCards('available-time-options', draftProfile.availableTime);
     syncOptionCards('peak-focus-options', draftProfile.peakFocusTime);
+    syncOptionCards('learning-level-options', draftProfile.learningLevel);
 
     currentOnboardStep = 1;
     renderOnboardingStep(currentOnboardStep);
 }
 
 function cancelOnboarding() {
-    if (confirm("Exit setup? Unsaved onboarding entries will be discarded.")) {
-        checkOnboardingState();
-    }
+    showConfirmModal({
+        title: "Exit Setup?",
+        message: "Unsaved onboarding entries will be discarded.",
+        confirmText: "Exit Setup",
+        onConfirm: () => checkOnboardingState()
+    });
 }
 
 function syncOptionCards(containerId, selectedValue) {
@@ -1279,8 +1626,11 @@ function validateOnboardingStep(stepNum) {
 
     if (stepNum === 2) {
         const errEl = document.getElementById('error-step-2');
-        if (!draftProfile.userType) {
-            if (errEl) errEl.classList.remove('hidden');
+        if (!draftProfile.userType || !draftProfile.learningLevel) {
+            if (errEl) {
+                errEl.textContent = "Please choose who you are and how you learn best.";
+                errEl.classList.remove('hidden');
+            }
             return false;
         }
         if (errEl) errEl.classList.add('hidden');
@@ -1384,6 +1734,7 @@ function handleOnboardingBack() {
 function populateReviewStep() {
     const revName = document.getElementById('rev-name');
     const revUserType = document.getElementById('rev-usertype');
+    const revLearningLevel = document.getElementById('rev-learning-level');
     const revObjective = document.getElementById('rev-objective');
     const revAvailable = document.getElementById('rev-available-time');
     const revRoutine = document.getElementById('rev-routine');
@@ -1391,6 +1742,7 @@ function populateReviewStep() {
 
     if (revName) revName.textContent = draftProfile.name || "-";
     if (revUserType) revUserType.textContent = draftProfile.userType || "-";
+    if (revLearningLevel) revLearningLevel.textContent = draftProfile.learningLevel || "Intermediate";
     if (revObjective) revObjective.textContent = draftProfile.primaryGoal || "-";
     if (revAvailable) revAvailable.textContent = draftProfile.availableTime || "-";
     if (revRoutine) revRoutine.textContent = `Wake: ${draftProfile.wakeTime} | Sleep: ${draftProfile.sleepTime} (${draftProfile.peakFocusTime})`;
@@ -1413,6 +1765,7 @@ function completeOnboarding() {
     appState.profile.wakeTime = draftProfile.wakeTime;
     appState.profile.sleepTime = draftProfile.sleepTime;
     appState.profile.peakFocusTime = draftProfile.peakFocusTime;
+    appState.profile.learningLevel = draftProfile.learningLevel || "Intermediate";
     appState.profile.onboardingCompleted = true;
     appState.profile.updatedAt = new Date().toISOString();
 
@@ -1500,12 +1853,12 @@ function renderActiveProfileSummary() {
             goalsContainer.innerHTML = appState.goals.map(g => `
                 <div class="preset-card mb-xs">
                     <div class="preset-header">
-                        <span class="preset-title">${g.title}</span>
-                        <span class="nav-tag">${g.type} &bull; ${g.priority} Priority</span>
+                        <span class="preset-title">${escapeHtml(g.title || 'Untitled Goal')}</span>
+                        <span class="nav-tag">${escapeHtml(g.type || 'General')} &bull; ${escapeHtml(g.priority || 'Medium')} Priority</span>
                     </div>
                     <div class="text-caption text-secondary">
-                        ${g.target ? `Target: ${g.target}` : 'No target metric set'} 
-                        ${g.deadline ? ` &bull; Deadline: ${g.deadline}` : ''}
+                        ${g.target ? `Target: ${escapeHtml(g.target)}` : 'No target metric set'}
+                        ${g.deadline ? ` &bull; Deadline: ${escapeHtml(g.deadline)}` : ''}
                     </div>
                 </div>
             `).join('');
@@ -1544,6 +1897,7 @@ function initOnboardingController() {
     bindOptionGrid('primary-goal-options', 'primaryGoal', true);
     bindOptionGrid('available-time-options', 'availableTime');
     bindOptionGrid('peak-focus-options', 'peakFocusTime');
+    bindOptionGrid('learning-level-options', 'learningLevel');
 
     // Navigation Buttons
     const btnCancel = document.getElementById('btn-cancel-onboarding');
@@ -1573,8 +1927,11 @@ function initOnboardingController() {
 // 10. APPLICATION INITIALIZATION
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("[Momentum AI] Initializing Momentum AI V1...");
+    console.log("[Momentum AI] Initializing clean student workspace...");
     loadAppState();
+    applyTheme(appState.settings ? appState.settings.theme : 'light');
+    applyLearningLevel(appState.profile ? appState.profile.learningLevel : 'Intermediate');
+    if (typeof initSharedNavigation === 'function') initSharedNavigation();
     initThemeSelector();
     initNavigationTabs();
     initActionButtons();
@@ -1587,12 +1944,24 @@ document.addEventListener('DOMContentLoaded', () => {
     initRemindersModule();
     initAnalyticsModule();
     initSettingsModule();
-    seedB1SubjectsIfEmpty();
+    if (typeof initFocusModule === 'function') initFocusModule();
+    if (typeof initRecoveryModule === 'function') initRecoveryModule();
+    // NOTE: Never auto-seed sample subjects, timetable, or demo data on startup.
     checkOnboardingState();
     renderAllUI();
+    if (document.getElementById('task-list-container')) renderTaskList();
+    if (document.getElementById('tt-day-entries-container')) renderStudyView();
+    if (document.getElementById('habits-list-container')) renderWellnessView();
+    if (document.getElementById('aicoach-status-card')) renderAICoachView();
+    if (document.getElementById('reminders-list-container')) renderRemindersView();
+    if (document.getElementById('analytics-score-card')) renderAnalyticsView();
+    if (document.getElementById('form-settings-profile')) renderSettingsView();
+    if (document.getElementById('view-focus') && typeof renderFocusView === 'function') renderFocusView();
+    if (document.getElementById('view-recovery') && typeof renderRecoveryView === 'function') renderRecoveryView();
+    if (document.getElementById('achievements-root') && typeof renderAchievementsPage === 'function') renderAchievementsPage();
+    if (document.getElementById('profile-root') && typeof renderProfilePage === 'function') renderProfilePage();
     registerServiceWorker();
     startRemindersInterval();
-    console.log("[Momentum AI] Momentum AI V1 initialized successfully.");
 });
 
 
@@ -2152,17 +2521,35 @@ function setTaskStatus(taskId, newStatus) {
         return;
     }
 
+    const prevStatus = task.status;
     task.status = newStatus;
     task.updatedAt = new Date().toISOString();
 
     saveAppState();
     renderTaskList();
+    renderDashboard();
 
-    // Refresh dashboard counts if visible
-    const dashView = document.getElementById('view-dashboard');
-    if (dashView && !dashView.classList.contains('hidden')) {
-        renderDashboardTodayOverview();
-        renderDashboardTodayTasks();
+    if (newStatus === 'completed' && prevStatus !== 'completed') {
+        const prog = computeProgression(appState);
+        showToast(`Quest cleared! +30 XP (Lv.${prog.level} ${prog.rankTitle})`, 'success', {
+            undoLabel: 'Undo',
+            onUndo: () => {
+                task.status = prevStatus;
+                saveAppState();
+                renderTaskList();
+                renderDashboard();
+            }
+        });
+    } else if (newStatus === 'missed') {
+        showToast(`Marked as missed. No guilt — use Recovery Hub to rebalance.`, 'warning', {
+            undoLabel: 'Undo',
+            onUndo: () => {
+                task.status = prevStatus;
+                saveAppState();
+                renderTaskList();
+                renderDashboard();
+            }
+        });
     }
 }
 
@@ -2335,11 +2722,16 @@ function buildActionButtons(task) {
  * Uses event delegation on the container to avoid per-item bindings.
  */
 function attachTaskListeners(container, tasks) {
-    // Remove any previously bound listener by replacing with a clone
-    const newContainer = container.cloneNode(true);
-    container.parentNode.replaceChild(newContainer, container);
+    if (!container) return;
+    if (container.dataset && container.dataset.delegated === 'true') return;
+    if (container.dataset) container.dataset.delegated = 'true';
 
-    newContainer.addEventListener('click', (e) => {
+    container.addEventListener('click', (e) => {
+        const emptyBtn = e.target.closest('.empty-add-btn');
+        if (emptyBtn) {
+            openTaskModal(null);
+            return;
+        }
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
 
@@ -2499,19 +2891,6 @@ function initTaskPlanner() {
         const trapHandler = createFocusTrap(formModal.querySelector('.modal-card') || formModal);
         formModal.addEventListener('keydown', trapHandler);
     }
-
-    // Escape key closes task form modal
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const taskModal = document.getElementById('modal-task-form');
-            const deleteModal = document.getElementById('modal-task-delete');
-            if (taskModal && !taskModal.classList.contains('hidden')) {
-                closeTaskModal();
-            } else if (deleteModal && !deleteModal.classList.contains('hidden')) {
-                closeDeleteModal();
-            }
-        }
-    });
 
     // ---- Delete Modal ----
     const deleteModal = document.getElementById('modal-task-delete');
@@ -3351,16 +3730,14 @@ function buildTTEntryCardHTML(entry) {
     `;
 }
 
-/** Attaches delegated click listeners to the entry list container */
+/** Attaches delegated click listeners to the entry list container without DOM cloning */
 function attachTTEntryListeners(container) {
-    // Replace with clone to avoid listener accumulation
-    const fresh = container.cloneNode(true);
-    container.parentNode.replaceChild(fresh, container);
+    if (!container || container.dataset.delegated === 'true') return;
+    container.dataset.delegated = 'true';
 
-    fresh.addEventListener('click', e => {
+    container.addEventListener('click', e => {
         const btn = e.target.closest('[data-tt-action]');
         if (!btn) {
-            // Check empty-state add button
             if (e.target.classList.contains('empty-add-tt-btn')) {
                 openTTEntryModal(null, ttState.activeDay);
             }
@@ -3463,9 +3840,6 @@ function renderOverviewTab() {
     }
 
     container.innerHTML = todayEntries.map(e => buildTTEntryCardHTML(e)).join('');
-    // No edit/delete needed in overview — re-attach listeners for view-only
-    const fresh = container.cloneNode(true);
-    container.parentNode?.replaceChild(fresh, container);
 }
 
 // --------------------------------------------------------------------------
@@ -3626,16 +4000,6 @@ function initTimetable() {
         const trap = createFocusTrap(deleteModal.querySelector('.modal-card') || deleteModal);
         deleteModal.addEventListener('keydown', trap);
     }
-
-    // ---- Escape key closes timetable modals ----
-    // (The Phase 3 Escape handler already runs; add TT modals here)
-    document.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
-        const ttForm = document.getElementById('modal-tt-entry-form');
-        const ttDel  = document.getElementById('modal-tt-entry-delete');
-        if (ttForm && !ttForm.classList.contains('hidden')) { closeTTEntryModal(); return; }
-        if (ttDel  && !ttDel.classList.contains('hidden'))  { closeTTDeleteModal(); return; }
-    });
 
     // ---- Auto-select today's day when entering timetable view ----
     // Set the default active day to today so the user immediately sees today's schedule
@@ -4012,9 +4376,9 @@ function applyStudyPlanToTasks(date) {
     if (addedCount > 0) {
         saveAppState();
         renderTaskList();
-        alert(`Successfully imported ${addedCount} planned study block(s) into your Task schedule!`);
+        showToast(`Added ${addedCount} planned study block(s) to My Quests.`, 'success');
     } else {
-        alert("All planned study blocks for this date are already in your Task schedule.");
+        showToast("All planned study blocks for this date are already in My Quests.", 'info');
     }
 
     return addedCount;
@@ -4024,10 +4388,16 @@ function applyStudyPlanToTasks(date) {
  * Regenerates the study plan for a given day.
  */
 function regeneratePlannerDay(date) {
-    if (confirm(`Regenerate study plan for ${date}? Non-completed planned sessions on this date will be refreshed.`)) {
-        generateRealisticStudyPlan(date, plannerState.targetHours, plannerState.sessionDuration);
-        renderPlannerTab();
-    }
+    showConfirmModal({
+        title: "Regenerate Study Plan?",
+        message: `Refresh non-completed planned study sessions for ${date}?`,
+        confirmText: "Regenerate",
+        onConfirm: () => {
+            generateRealisticStudyPlan(date, plannerState.targetHours, plannerState.sessionDuration);
+            renderPlannerTab();
+            showToast(`Study plan regenerated for ${date}.`, 'success');
+        }
+    });
 }
 
 /**
@@ -4168,11 +4538,18 @@ function closePlannerEditModal() {
 }
 
 function deletePlannedSession(sessionId) {
-    if (confirm("Remove this planned session from your study plan?")) {
-        appState.studyPlans = (appState.studyPlans || []).filter(s => s.id !== sessionId);
-        saveAppState();
-        renderPlannerTab();
-    }
+    showConfirmModal({
+        title: "Remove Planned Session?",
+        message: "This session will be removed from your study plan.",
+        confirmText: "Remove",
+        danger: true,
+        onConfirm: () => {
+            appState.studyPlans = (appState.studyPlans || []).filter(s => s.id !== sessionId);
+            saveAppState();
+            renderPlannerTab();
+            showToast("Planned session removed.", "info");
+        }
+    });
 }
 
 // --------------------------------------------------------------------------
@@ -4703,7 +5080,7 @@ const wellnessState = {
 
 /**
  * Calculates consecutive daily streak backwards from today (or yesterday).
- * Mathematically supported; never fabricates.
+ * Uses strictly local YYYY-MM-DD dates to prevent UTC midnight drift (IST-safe).
  */
 function computeHabitStreak(habit) {
     if (!habit || !Array.isArray(habit.completions) || habit.completions.length === 0) {
@@ -4711,19 +5088,21 @@ function computeHabitStreak(habit) {
     }
 
     const todayStr = getTodayDateString();
-    const sorted = Array.from(new Set(habit.completions)).sort().reverse();
+    const completionSet = new Set(habit.completions.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)));
+    if (completionSet.size === 0) return 0;
 
     let streak = 0;
-    let checkDate = new Date();
+    // Anchor at local noon to avoid DST / midnight boundary edge cases
+    const checkDate = new Date();
+    checkDate.setHours(12, 0, 0, 0);
 
-    // If today is completed, start streak from today; otherwise check if yesterday was completed
-    if (sorted.includes(todayStr)) {
+    if (completionSet.has(todayStr)) {
         streak = 1;
         checkDate.setDate(checkDate.getDate() - 1);
     } else {
         checkDate.setDate(checkDate.getDate() - 1);
-        const yestStr = checkDate.toISOString().slice(0, 10);
-        if (!sorted.includes(yestStr)) {
+        const yestStr = formatLocalDate(checkDate);
+        if (!completionSet.has(yestStr)) {
             return 0;
         }
         streak = 1;
@@ -4731,8 +5110,8 @@ function computeHabitStreak(habit) {
     }
 
     while (true) {
-        const dStr = checkDate.toISOString().slice(0, 10);
-        if (sorted.includes(dStr)) {
+        const dStr = formatLocalDate(checkDate);
+        if (completionSet.has(dStr)) {
             streak++;
             checkDate.setDate(checkDate.getDate() - 1);
         } else {
@@ -4804,11 +5183,18 @@ function renderHabitsList() {
     container.querySelectorAll('.btn-del-habit').forEach(btn => {
         btn.addEventListener('click', () => {
             const hId = btn.dataset.id;
-            if (confirm("Delete this habit and its history?")) {
-                appState.habits = (appState.habits || []).filter(h => h.id !== hId);
-                saveAppState();
-                renderHabitsList();
-            }
+            showConfirmModal({
+                title: "Delete Habit?",
+                message: "Delete this habit and its check-in history?",
+                confirmText: "Delete",
+                danger: true,
+                onConfirm: () => {
+                    appState.habits = (appState.habits || []).filter(h => h.id !== hId);
+                    saveAppState();
+                    renderHabitsList();
+                    showToast("Habit deleted.", "info");
+                }
+            });
         });
     });
 }
@@ -5266,7 +5652,7 @@ function evaluateAICoach(state = appState) {
                 type: 'overload',
                 severity: 'warning',
                 title: `High Task Overload on ${d}`,
-                evidence: `${taskCountByDate[d]} planned tasks totaling ${taskHoursByDate[d].toFixed(1)} scheduled hours.`,
+                evidence: `${taskCountByDate[d]} planned tasks totaling ${taskHoursByDate[d].toFixed(1)} scheduled hours on ${d}.`,
                 suggestion: `Days with more than 5 scheduled tasks exhibit higher miss rates. Consider deferring low-priority items.`
             });
         }
@@ -5467,7 +5853,105 @@ function initAICoachModule() {
             renderAICoachView();
         });
     }
+    const explainForm = document.getElementById('explain-topic-form');
+    const explainInput = document.getElementById('explain-topic-input');
+    const explainAnswer = document.getElementById('explain-topic-answer');
+    if (explainForm && explainInput && explainAnswer) {
+        explainForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const topic = explainInput.value.trim();
+            if (!topic) {
+                explainAnswer.classList.remove('hidden');
+                explainAnswer.innerHTML = '<strong>Start with a topic.</strong><br>For example: “Explain fractions with pizza examples” or “Newton’s Second Law”.';
+                explainInput.focus();
+                return;
+            }
+            const level = appState.profile && appState.profile.learningLevel
+                ? appState.profile.learningLevel
+                : 'Intermediate';
+            explainAnswer.classList.remove('hidden');
+            explainAnswer.innerHTML = generateStudyExplanation(topic, level);
+        });
+    }
     console.log('[AI Coach] Phase 9 initialized.');
+}
+
+/**
+ * Generates age-adaptive, child-safe local study guidance for "Explain This To Me"
+ */
+function generateStudyExplanation(rawTopic, level = 'Intermediate') {
+    const topic = String(rawTopic || '').trim();
+    const unsafePattern = /\b(self[- ]?harm|suicide|weapon|bomb|explosive|drugs?|poison|hack\s+into|cheat\s+on\s+exam)\b/i;
+    if (unsafePattern.test(topic)) {
+        return `
+            <div class="explain-answer-heading"><strong>Safe Study Space</strong><span class="nav-tag">Child-Safe Guardrail</span></div>
+            <p>I can only help with safe school, college, and learning topics. If you need support or have a safety concern, please talk to a parent, guardian, or trusted teacher.</p>
+        `;
+    }
+
+    const safeTopic = escapeHtml(topic);
+    const safeLevel = escapeHtml(level);
+
+    if (level === 'Beginner') {
+        return `
+            <div class="explain-answer-heading"><strong>Easy Guide: ${safeTopic}</strong><span class="nav-tag">${safeLevel} Level</span></div>
+            <p>Let’s learn <strong>${safeTopic}</strong> in tiny, friendly steps:</p>
+            <ol>
+                <li><strong>Big Idea:</strong> Ask yourself — what is <em>${safeTopic}</em> doing in real life? Try explaining it in one short sentence.</li>
+                <li><strong>Everyday Picture:</strong> Imagine <em>${safeTopic}</em> using something you already know (like sharing pizza slices, building with blocks, or riding a bike).</li>
+                <li><strong>Draw It:</strong> Sketch a quick doodle or 3 boxes showing Start → Middle → Result.</li>
+                <li><strong>Mini Quiz (Try Yourself!):</strong>
+                    <ul>
+                        <li>Can you name one example of ${safeTopic}?</li>
+                        <li>What happens if one part of ${safeTopic} changes?</li>
+                        <li>How would you explain ${safeTopic} to a friend in 20 seconds?</li>
+                    </ul>
+                </li>
+            </ol>
+            <p class="text-small text-secondary"><strong>Mini Revision Plan:</strong> Read for 10 mins today → Teach it aloud tomorrow → Do 2 quick questions on Day 3.</p>
+            <div class="explain-safety-note">Note: This is a local study guide, not a verified textbook answer. Always double-check important facts with your teacher, parent, or textbook.</div>
+        `;
+    }
+
+    if (level === 'Advanced') {
+        return `
+            <div class="explain-answer-heading"><strong>Structured Mastery Framework: ${safeTopic}</strong><span class="nav-tag">${safeLevel} Level</span></div>
+            <p>Deconstruct <strong>${safeTopic}</strong> for deep retention and exam speed:</p>
+            <ol>
+                <li><strong>First Principles &amp; Definitions:</strong> Write down the formal definition, core equations/rules, and boundary conditions where it applies or breaks down.</li>
+                <li><strong>Sub-Concept Tree:</strong> Split <em>${safeTopic}</em> into 3 smaller sub-topics and mark which sub-topic feels weakest.</li>
+                <li><strong>Worked Example Audit:</strong> Solve 1 standard problem and 1 edge-case/application problem without looking at notes, then log any error pattern.</li>
+                <li><strong>Active Recall Prompts:</strong>
+                    <ul>
+                        <li>Derive or justify why ${safeTopic} works from first principles.</li>
+                        <li>Compare ${safeTopic} with a closely related concept and list 2 key differences.</li>
+                        <li>Create 1 timed exam-style question on ${safeTopic} and verify the solution.</li>
+                    </ul>
+                </li>
+            </ol>
+            <p class="text-small text-secondary"><strong>Spaced Revision Cadence:</strong> Day 1 (Concept + 5 problems) → Day 3 (Timed recall) → Day 7 (Mixed mock set) → Day 14 (Error-log review).</p>
+            <div class="explain-safety-note">Verification Reminder: Momentum AI runs locally without live internet verification. Always cross-check formulas, dates, and definitions against official textbooks or exam syllabi.</div>
+        `;
+    }
+
+    return `
+        <div class="explain-answer-heading"><strong>Study Companion Guide: ${safeTopic}</strong><span class="nav-tag">${safeLevel} Level</span></div>
+        <p>Here is a clear way to understand and remember <strong>${safeTopic}</strong>:</p>
+        <ol>
+            <li><strong>Core Concept:</strong> Read the main definition of <em>${safeTopic}</em> and underline the 3 most important keywords.</li>
+            <li><strong>Break It Down:</strong> Divide <em>${safeTopic}</em> into 2–3 bite-sized steps or parts.</li>
+            <li><strong>Connect With an Example:</strong> Write one real-world example or worked problem in your notebook.</li>
+            <li><strong>3 Practice Checkpoints:</strong>
+                <ul>
+                    <li>Explain <em>${safeTopic}</em> in your own words without looking at your notes.</li>
+                    <li>Solve 3 short practice questions from easiest to hardest.</li>
+                    <li>Spot one tricky part to revise again tomorrow.</li>
+                </ul>
+            </li>
+        </ol>
+        <p class="text-small text-secondary"><strong>Simple Revision Schedule:</strong> 20 mins today → 10 mins tomorrow → 10 mins this weekend.</p>
+        <div class="explain-safety-note">Friendly Reminder: This is local study guidance, not verified AI facts. Check important academic details with your teacher or textbook.</div>
+    `;
 }
 
 
@@ -5561,33 +6045,56 @@ function renderRemindersView() {
     container.querySelectorAll('.btn-del-rem').forEach(btn => {
         btn.addEventListener('click', () => {
             const rId = btn.dataset.id;
-            if (confirm("Delete this reminder?")) {
-                appState.reminders = (appState.reminders || []).filter(r => r.id !== rId);
-                saveAppState();
-                renderRemindersView();
-            }
+            showConfirmModal({
+                title: "Delete Reminder?",
+                message: "This scheduled reminder will be removed.",
+                confirmText: "Delete",
+                danger: true,
+                onConfirm: () => {
+                    appState.reminders = (appState.reminders || []).filter(r => r.id !== rId);
+                    saveAppState();
+                    renderRemindersView();
+                    showToast("Reminder deleted.", "info");
+                }
+            });
         });
     });
 }
 
+let remindersIntervalId = null;
+
 function startRemindersInterval() {
-    // Check every 25 seconds for due reminders
-    setInterval(() => {
+    if (remindersIntervalId) return;
+    checkDueReminders();
+    remindersIntervalId = setInterval(() => {
         checkDueReminders();
     }, 25000);
 }
 
+/**
+ * Checks for due reminders using LOCAL time (IST/timezone-safe) and
+ * deduplicates alerts so a reminder never pops up repeatedly in the same minute
+ * or after being dismissed.
+ */
 function checkDueReminders() {
-    const nowIso = new Date().toISOString();
-    const nowLocal = nowIso.slice(0, 16); // YYYY-MM-DDTHH:MM
+    const nowLocal = formatLocalDateTime(new Date()); // local YYYY-MM-DDTHH:MM
 
     const due = (appState.reminders || []).find(r => {
-        return r.enabled && !r.handled && r.dateTime && r.dateTime <= nowLocal;
+        if (!r || !r.enabled || r.handled || !r.dateTime) return false;
+        if (r.dateTime > nowLocal) return false;
+        // Deduplicate: never fire twice for the same minute or if already dismissed for this scheduled time
+        if (r.lastAlertedMinute === nowLocal) return false;
+        if (r.dismissedForDateTime === r.dateTime) return false;
+        return true;
     });
 
     if (due) {
+        due.lastAlertedMinute = nowLocal;
+        saveAppState();
         showReminderAlert(due);
+        return due;
     }
+    return null;
 }
 
 function showReminderAlert(reminder) {
@@ -5596,19 +6103,31 @@ function showReminderAlert(reminder) {
     const catEl = document.getElementById('reminder-alert-category');
     const idIn = document.getElementById('reminder-alert-target-id');
 
-    if (!modal) return;
-
-    if (textEl) textEl.textContent = reminder.title;
-    if (catEl) catEl.textContent = (reminder.category || 'Study').toUpperCase();
-    if (idIn) idIn.value = reminder.id;
-
-    modal.classList.remove('hidden');
+    if (modal) {
+        if (textEl) textEl.textContent = reminder.title;
+        if (catEl) catEl.textContent = (reminder.category || 'Study').toUpperCase();
+        if (idIn) idIn.value = reminder.id;
+        modal.classList.remove('hidden');
+        modal.setAttribute('aria-hidden', 'false');
+    } else {
+        // Cross-page fallback: show non-blocking toast with Mark Done action
+        showToast(`Reminder (${reminder.category || 'Study'}): ${reminder.title}`, 'warning', {
+            duration: 8000,
+            undoLabel: 'Mark Done',
+            onUndo: () => {
+                reminder.handled = true;
+                saveAppState();
+                renderRemindersView();
+            }
+        });
+    }
 
     // Trigger browser notification if permitted
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
             new Notification(`Momentum AI: ${reminder.title}`, {
-                body: `Scheduled reminder for ${reminder.category || 'activity'}. Execution over intention.`
+                body: `Scheduled reminder for ${reminder.category || 'activity'}.`,
+                tag: `momentum-reminder-${reminder.id}-${reminder.dateTime}`
             });
         } catch (e) {
             console.warn('[Notification] Could not display native notification:', e);
@@ -5634,13 +6153,14 @@ function initRemindersModule() {
             if (dtIn) {
                 const now = new Date();
                 now.setMinutes(now.getMinutes() + 15);
-                dtIn.value = now.toISOString().slice(0, 16);
+                dtIn.value = formatLocalDateTime(now);
             }
             if (taskSel) {
                 taskSel.innerHTML = `<option value="">No linked task</option>` +
-                    (appState.tasks || []).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${t.date})</option>`).join('');
+                    (appState.tasks || []).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${escapeHtml(t.date)})</option>`).join('');
             }
             modalForm.classList.remove('hidden');
+            if (titleIn) titleIn.focus();
         });
     }
 
@@ -5659,12 +6179,15 @@ function initRemindersModule() {
             const dt = dtIn ? dtIn.value : '';
             const cat = catIn ? catIn.value : 'study';
 
-            if (!title || !dt) return;
+            if (!title || !dt) {
+                showToast("Please enter a reminder title and date/time.", "warning");
+                return;
+            }
 
-            // Duplicate protection: prevent duplicate title + category + datetime within 5m
-            const isDup = (appState.reminders || []).some(r => r.title === title && r.category === cat && r.dateTime === dt);
+            // Duplicate protection
+            const isDup = (appState.reminders || []).some(r => r.title.toLowerCase() === title.toLowerCase() && r.category === cat && r.dateTime === dt);
             if (isDup) {
-                alert("An identical reminder is already scheduled for this time.");
+                showToast("An identical reminder is already scheduled for this time.", "warning");
                 return;
             }
 
@@ -5678,6 +6201,8 @@ function initRemindersModule() {
                 linkedGoalId: null,
                 enabled: true,
                 handled: false,
+                lastAlertedMinute: null,
+                dismissedForDateTime: null,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
@@ -5685,17 +6210,21 @@ function initRemindersModule() {
             saveAppState();
             if (modalForm) modalForm.classList.add('hidden');
             renderRemindersView();
+            showToast("Reminder scheduled.", "success");
         });
     }
 
     if (btnPerm) {
         btnPerm.addEventListener('click', () => {
-            if (typeof Notification !== 'undefined') {
+            if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
                 Notification.requestPermission().then(perm => {
+                    if (appState.settings) appState.settings.notificationsEnabled = (perm === 'granted');
+                    saveAppState();
                     renderRemindersView();
+                    showToast(`Browser notification permission: ${perm}.`, perm === 'granted' ? 'success' : 'info');
                 });
             } else {
-                alert("Web Notifications API is not supported in this browser.");
+                showToast("Web Notifications API is not supported in this browser.", "warning");
             }
         });
     }
@@ -5707,7 +6236,17 @@ function initRemindersModule() {
     const btnAlertClose = document.getElementById('btn-reminder-alert-close');
     const targetIdIn = document.getElementById('reminder-alert-target-id');
 
-    if (btnAlertClose && modalAlert) btnAlertClose.addEventListener('click', () => modalAlert.classList.add('hidden'));
+    if (btnAlertClose && modalAlert) {
+        btnAlertClose.addEventListener('click', () => {
+            const id = targetIdIn ? targetIdIn.value : null;
+            const r = (appState.reminders || []).find(item => item.id === id);
+            if (r) {
+                r.dismissedForDateTime = r.dateTime;
+                saveAppState();
+            }
+            modalAlert.classList.add('hidden');
+        });
+    }
 
     if (btnAlertDone) {
         btnAlertDone.addEventListener('click', () => {
@@ -5717,6 +6256,7 @@ function initRemindersModule() {
                 r.handled = true;
                 saveAppState();
                 renderRemindersView();
+                showToast("Reminder marked as handled.", "success");
             }
             if (modalAlert) modalAlert.classList.add('hidden');
         });
@@ -5729,9 +6269,12 @@ function initRemindersModule() {
             if (r) {
                 const now = new Date();
                 now.setMinutes(now.getMinutes() + 15);
-                r.dateTime = now.toISOString().slice(0, 16);
+                r.dateTime = formatLocalDateTime(now);
+                r.dismissedForDateTime = null;
+                r.lastAlertedMinute = null;
                 saveAppState();
                 renderRemindersView();
+                showToast("Reminder snoozed for 15 minutes.", "info");
             }
             if (modalAlert) modalAlert.classList.add('hidden');
         });
@@ -6179,36 +6722,45 @@ function importStateJSON(file) {
         try {
             const parsed = JSON.parse(e.target.result);
             if (!parsed || typeof parsed !== 'object' || !parsed.schemaVersion) {
-                alert("Invalid state file format. Could not detect a valid Momentum AI schema.");
+                showToast("Invalid state file format. Could not detect a valid Momentum AI schema.", "error");
                 return;
             }
-            if (confirm(`Import state from file (Schema version ${parsed.schemaVersion})? This will replace current local data.`)) {
-                const migrated = migrateAppState(parsed);
-                if (validateAppState(migrated.state)) {
-                    appState = migrated.state;
-                    saveAppState();
-                    applyTheme(appState.settings.theme);
-                    renderAllUI();
-                    alert("Data imported successfully!");
-                } else {
-                    alert("Imported state failed validation.");
+            showConfirmModal({
+                title: "Import Backup Data?",
+                message: `Import state from file (Schema v${parsed.schemaVersion})? This will replace your current local data.`,
+                confirmText: "Import Data",
+                onConfirm: () => {
+                    const migrated = migrateAppState(parsed);
+                    if (validateAppState(migrated.state)) {
+                        appState = migrated.state;
+                        saveAppState();
+                        applyTheme(appState.settings.theme);
+                        applyLearningLevel(appState.profile.learningLevel);
+                        renderAllUI();
+                        showToast("Backup data imported successfully!", "success");
+                    } else {
+                        showToast("Imported state failed structural validation.", "error");
+                    }
                 }
-            }
+            });
         } catch (err) {
-            alert(`Error reading backup JSON: ${err.message}`);
+            showToast(`Error reading backup JSON: ${err.message}`, "error");
         }
     };
     reader.readAsText(file);
 }
 
+/**
+ * Resets onboarding flag while preserving all tasks, timetable, study plans, habits, and history.
+ * UI button calls showConfirmModal before invoking this function.
+ */
 function resetOnboarding() {
-    if (confirm("Reset onboarding? This will allow you to run through the setup wizard again, but will PRESERVE all your existing tasks, timetable, study plans, habits, and history.")) {
-        if (appState.profile) {
-            appState.profile.onboardingCompleted = false;
-        }
-        saveAppState();
-        checkOnboardingState();
+    if (appState.profile) {
+        appState.profile.onboardingCompleted = false;
     }
+    saveAppState();
+    checkOnboardingState();
+    showToast("Onboarding reset. Your tasks, classes, and history are preserved.", "info");
 }
 
 function initSettingsModule() {
@@ -6221,6 +6773,7 @@ function initSettingsModule() {
             const wakeIn = document.getElementById('settings-input-waketime');
             const sleepIn = document.getElementById('settings-input-sleeptime');
             const focusIn = document.getElementById('settings-input-focus');
+            const levelIn = document.getElementById('settings-input-level');
 
             if (!appState.profile) appState.profile = createInitialState().profile;
             if (nameIn) appState.profile.name = nameIn.value.trim();
@@ -6231,10 +6784,14 @@ function initSettingsModule() {
             if (wakeIn) appState.profile.wakeTime = wakeIn.value;
             if (sleepIn) appState.profile.sleepTime = sleepIn.value;
             if (focusIn) appState.profile.peakFocusTime = focusIn.value;
+            if (levelIn) {
+                appState.profile.learningLevel = levelIn.value;
+                applyLearningLevel(levelIn.value);
+            }
 
             saveAppState();
             renderActiveProfileSummary();
-            alert("Profile settings saved!");
+            showToast("Profile settings saved!", "success");
         });
     }
 
@@ -6254,26 +6811,29 @@ function initSettingsModule() {
             if (sessLenIn) appState.academicProfile.preferredSessionDurationMinutes = Number(sessLenIn.value) || 60;
 
             saveAppState();
-            alert("Academic parameters saved!");
+            showToast("Academic parameters saved!", "success");
         });
     }
 
     const themeSel = document.getElementById('settings-select-theme');
     if (themeSel) {
         themeSel.addEventListener('change', () => {
-            if (!appState.settings) appState.settings = { theme: 'system' };
+            if (!appState.settings) appState.settings = { theme: 'dark' };
             appState.settings.theme = themeSel.value;
             applyTheme(themeSel.value);
             saveAppState();
+            showToast(`Theme switched to ${themeSel.value}.`, "info");
         });
     }
 
     const motionSel = document.getElementById('settings-toggle-reduced-motion');
     if (motionSel) {
         motionSel.addEventListener('change', () => {
-            if (!appState.settings) appState.settings = { theme: 'system' };
+            if (!appState.settings) appState.settings = { theme: 'dark' };
             appState.settings.reducedMotion = motionSel.value === 'true';
+            applyTheme(appState.settings.theme);
             saveAppState();
+            showToast(`Reduced motion ${appState.settings.reducedMotion ? 'enabled' : 'disabled'}.`, "info");
         });
     }
 
@@ -6285,11 +6845,54 @@ function initSettingsModule() {
         inputImport.addEventListener('change', e => {
             const file = e.target.files && e.target.files[0];
             if (file) importStateJSON(file);
+            e.target.value = '';
         });
     }
 
     const btnResetOnb = document.getElementById('btn-settings-reset-onboarding');
-    if (btnResetOnb) btnResetOnb.addEventListener('click', resetOnboarding);
+    if (btnResetOnb) {
+        btnResetOnb.addEventListener('click', () => {
+            showConfirmModal({
+                title: "Run Setup Wizard Again?",
+                message: "This lets you re-run onboarding while preserving all your existing quests, timetable, study plans, habits, and history.",
+                confirmText: "Reset Onboarding",
+                onConfirm: () => {
+                    resetOnboarding();
+                    if (window.location.pathname.indexOf('index.html') === -1 && window.location.pathname !== '/') {
+                        window.location.href = 'index.html';
+                    }
+                }
+            });
+        });
+    }
+
+    // Load B1 Sample Data & Clear Demo Data buttons
+    const btnLoadB1 = document.getElementById('btn-settings-load-b1');
+    if (btnLoadB1) {
+        btnLoadB1.addEventListener('click', () => {
+            showConfirmModal({
+                title: "Load B1 Sample Timetable & Subjects?",
+                message: "This loads the B1 engineering semester sample subjects, chapters, and weekly timetable without deleting your personal quests.",
+                confirmText: "Load B1 Sample Data",
+                onConfirm: () => {
+                    loadB1SampleData();
+                }
+            });
+        });
+    }
+
+    const btnClearDemo = document.getElementById('btn-settings-clear-demo');
+    if (btnClearDemo) {
+        btnClearDemo.addEventListener('click', () => {
+            clearDemoModeData();
+        });
+    }
+
+    const btnExportICS = document.getElementById('btn-settings-export-ics');
+    if (btnExportICS) btnExportICS.addEventListener('click', exportTimetableICS);
+
+    const btnPrintTT = document.getElementById('btn-settings-print-tt');
+    if (btnPrintTT) btnPrintTT.addEventListener('click', () => { window.location.href = 'timetable.html?print=1'; });
 
     // Clear all data with "DELETE" confirmation
     const btnClearTrigger = document.getElementById('btn-settings-clear-data');
@@ -6304,6 +6907,7 @@ function initSettingsModule() {
             if (inputClearConfirm) inputClearConfirm.value = '';
             if (btnClearConfirm) btnClearConfirm.disabled = true;
             modalClear.classList.remove('hidden');
+            if (inputClearConfirm) inputClearConfirm.focus();
         });
     }
 
@@ -6318,14 +6922,15 @@ function initSettingsModule() {
 
     if (btnClearConfirm) {
         btnClearConfirm.addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(getActiveStorageKey());
             appState = createInitialState();
             saveAppState();
             applyTheme(appState.settings.theme);
+            applyLearningLevel(appState.profile.learningLevel);
             if (modalClear) modalClear.classList.add('hidden');
             checkOnboardingState();
             renderAllUI();
-            alert("All state data has been permanently cleared.");
+            showToast("All state data has been permanently cleared.", "success");
         });
     }
 
@@ -6333,13 +6938,20 @@ function initSettingsModule() {
 }
 
 // --------------------------------------------------------------------------
-// PHASE 14 — UX POLISH & ACCESSIBILITY MODAL ESCAPE HANDLERS
+// PHASE 14 — CONSOLIDATED ACCESSIBLE ESCAPE & MODAL MANAGER
 // --------------------------------------------------------------------------
-
-document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+function closeAllOpenModals() {
+    const taskModal = document.getElementById('modal-task-form');
+    if (taskModal && !taskModal.classList.contains('hidden')) closeTaskModal();
+    const taskDel = document.getElementById('modal-task-delete');
+    if (taskDel && !taskDel.classList.contains('hidden')) closeDeleteModal();
+    const ttForm = document.getElementById('modal-tt-entry-form');
+    if (ttForm && !ttForm.classList.contains('hidden')) closeTTEntryModal();
+    const ttDel = document.getElementById('modal-tt-entry-delete');
+    if (ttDel && !ttDel.classList.contains('hidden')) closeTTDeleteModal();
 
     const modalIds = [
+        'modal-global-confirm',
         'modal-planner-session-edit',
         'modal-subject-form',
         'modal-chapter-form',
@@ -6358,6 +6970,405 @@ document.addEventListener('keydown', e => {
         const modal = document.getElementById(id);
         if (modal && !modal.classList.contains('hidden')) {
             modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden', 'true');
         }
     });
+
+    const navDrawer = document.getElementById('app-nav-drawer');
+    if (navDrawer && navDrawer.classList.contains('nav-open')) {
+        navDrawer.classList.remove('nav-open');
+        const backdrop = document.getElementById('nav-drawer-backdrop');
+        if (backdrop) backdrop.classList.add('hidden');
+    }
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeAllOpenModals();
+    }
 });
+
+// ==========================================================================
+// PHASE 16 — GAMIFICATION, PROGRESSION, QUICK-ADD, DEMO MODE & PORTABILITY
+// ==========================================================================
+
+const RANK_TIERS = [
+    { level: 1, minXp: 0, title: 'Novice Explorer' },
+    { level: 2, minXp: 150, title: 'Quest Apprentice' },
+    { level: 3, minXp: 350, title: 'Focus Ranger' },
+    { level: 4, minXp: 650, title: 'Knowledge Seeker' },
+    { level: 5, minXp: 1050, title: 'Study Strategist' },
+    { level: 6, minXp: 1600, title: 'Momentum Master' },
+    { level: 7, minXp: 2300, title: 'Grand Scholar' }
+];
+
+/**
+ * Computes XP, Level, Weekly Goal Progress, Gentle Streak, and Achievement Badges
+ * strictly from real completed learning actions (never passive time-spent).
+ */
+function computeProgression(state = appState) {
+    const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+    const studySessions = Array.isArray(state.studySessions) ? state.studySessions : [];
+    const focusSessions = Array.isArray(state.focusSessions) ? state.focusSessions : [];
+    const chapters = Array.isArray(state.chapters) ? state.chapters : [];
+    const habits = Array.isArray(state.habits) ? state.habits : [];
+    const mockTests = Array.isArray(state.mockTests) ? state.mockTests : [];
+
+    const completedTasks = tasks.filter(t => t.status === 'completed');
+    const completedFocus = focusSessions.filter(s => s.status === 'Completed');
+    const completedChapters = chapters.filter(c => c.status === 'completed');
+    const totalRevisions = chapters.reduce((sum, c) => sum + (Number(c.revisionCount) || 0), 0);
+    const totalHabitCheckins = habits.reduce((sum, h) => sum + (Array.isArray(h.completions) ? h.completions.length : 0), 0);
+    const bestHabitStreak = habits.reduce((max, h) => Math.max(max, computeHabitStreak(h)), 0);
+
+    // Meaningful learning XP
+    const xp =
+        (completedTasks.length * 30) +
+        (studySessions.length * 40) +
+        (completedFocus.length * 35) +
+        (completedChapters.length * 60) +
+        (totalRevisions * 20) +
+        (mockTests.length * 50) +
+        (totalHabitCheckins * 15);
+
+    let currentTier = RANK_TIERS[0];
+    let nextTier = RANK_TIERS[1];
+    for (let i = 0; i < RANK_TIERS.length; i++) {
+        if (xp >= RANK_TIERS[i].minXp) {
+            currentTier = RANK_TIERS[i];
+            nextTier = RANK_TIERS[i + 1] || null;
+        }
+    }
+
+    const levelProgressPct = nextTier
+        ? Math.min(100, Math.round(((xp - currentTier.minXp) / (nextTier.minXp - currentTier.minXp)) * 100))
+        : 100;
+
+    // Weekly completed quests (last 7 local days)
+    const weeklyCompleted = completedTasks.filter(t => isDateInScope(t.date, '7days')).length;
+    const weeklyGoal = (state.gamification && state.gamification.weeklyGoalTasks) || 10;
+
+    const achievements = [
+        { id: 'first_quest', icon: '⚔️', title: 'First Quest Cleared', desc: 'Complete your first planned quest.', unlocked: completedTasks.length >= 1, xpBonus: 30 },
+        { id: 'quest_five', icon: '🛡️', title: 'Steady Finisher', desc: 'Complete 5 quests with real follow-through.', unlocked: completedTasks.length >= 5, xpBonus: 75 },
+        { id: 'focus_starter', icon: '🎯', title: 'Focus Initiate', desc: 'Complete 1 structured focus session.', unlocked: completedFocus.length >= 1 || studySessions.length >= 1, xpBonus: 40 },
+        { id: 'syllabus_builder', icon: '📘', title: 'Chapter Conqueror', desc: 'Mark at least 1 syllabus chapter completed.', unlocked: completedChapters.length >= 1, xpBonus: 60 },
+        { id: 'revision_hero', icon: '🔁', title: 'Revision Champion', desc: 'Log 3 or more chapter revisions.', unlocked: totalRevisions >= 3, xpBonus: 60 },
+        { id: 'habit_spark', icon: '🌿', title: 'Consistent Rhythm', desc: 'Reach a 3-day habit streak (no pressure, just steady rhythm).', unlocked: bestHabitStreak >= 3, xpBonus: 50 },
+        { id: 'planner_pro', icon: '🗺️', title: 'Smart Planner', desc: 'Build a realistic study plan or timetable.', unlocked: (state.studyPlans && state.studyPlans.length > 0) || (state.timetable && state.timetable.entries && state.timetable.entries.length > 0), xpBonus: 40 },
+        { id: 'test_ready', icon: '📝', title: 'Exam Challenger', desc: 'Log your first mock test or practice quiz.', unlocked: mockTests.length >= 1, xpBonus: 50 },
+        { id: 'weekly_hero', icon: '🏆', title: 'Weekly Goal Achieved', desc: `Complete ${weeklyGoal} quests in a 7-day window.`, unlocked: weeklyCompleted >= weeklyGoal, xpBonus: 100 }
+    ];
+
+    const earnedBadges = achievements.filter(a => a.unlocked).map(a => a.id);
+
+    // Keep state.gamification strictly synchronized with actual computed progress
+    if (state && state.gamification) {
+        state.gamification.xp = xp;
+        state.gamification.level = currentTier.level;
+        state.gamification.earnedBadges = earnedBadges;
+        state.gamification.unlockedAchievementIds = earnedBadges;
+        state.gamification.completedQuests = completedTasks.map(t => t.id);
+        state.gamification.completedChapters = completedChapters.map(c => c.id);
+        state.gamification.completedRevisions = totalRevisions;
+        state.gamification.habitStreak = bestHabitStreak;
+    }
+
+    return {
+        xp,
+        level: currentTier.level,
+        rankTitle: currentTier.title,
+        nextLevelXp: nextTier ? nextTier.minXp : xp,
+        levelProgressPct,
+        completedTasksCount: completedTasks.length,
+        completedStudySessionsCount: studySessions.length + completedFocus.length,
+        completedChaptersCount: completedChapters.length,
+        completedRevisionsCount: totalRevisions,
+        weeklyCompleted,
+        weeklyGoal,
+        bestHabitStreak,
+        earnedBadges,
+        achievements,
+        unlockedCount: earnedBadges.length
+    };
+}
+
+/**
+ * Quick-add a quest directly from the Dashboard or Quests bar
+ */
+function quickAddQuest(title, priority = 'medium', category = 'Study', date = getTodayDateString()) {
+    const cleanTitle = String(title || '').trim();
+    if (!cleanTitle) {
+        showToast("Enter a quest name first.", "warning");
+        return null;
+    }
+    const newTask = {
+        id: generateId(),
+        title: cleanTitle,
+        description: '',
+        goalId: (appState.goals && appState.goals[0]) ? appState.goals[0].id : null,
+        category: category || 'Study',
+        date: date || getTodayDateString(),
+        startTime: '',
+        endTime: '',
+        priority: ['low', 'medium', 'high'].includes(priority) ? priority : 'medium',
+        estimatedDuration: 45,
+        status: 'planned',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    };
+    if (!Array.isArray(appState.tasks)) appState.tasks = [];
+    appState.tasks.push(newTask);
+    saveAppState();
+    renderDashboard();
+    renderTaskList();
+    showToast(`Quest added: "${cleanTitle}"`, "success", {
+        undoLabel: "Undo",
+        onUndo: () => {
+            appState.tasks = appState.tasks.filter(t => t.id !== newTask.id);
+            saveAppState();
+            renderDashboard();
+            renderTaskList();
+        }
+    });
+    return newTask;
+}
+
+/**
+ * Loads B1 sample timetable & subjects safely without erasing personal quests
+ */
+function loadB1SampleData() {
+    if (!Array.isArray(appState.subjects)) appState.subjects = [];
+    if (appState.subjects.length === 0) {
+        seedB1SubjectsIfEmpty();
+    }
+    if (!appState.timetable) appState.timetable = { institution: '', academicYear: '', semester: '', batch: '', entries: [] };
+    appState.timetable.institution = appState.timetable.institution || 'Sample Engineering College';
+    appState.timetable.academicYear = '2026-27';
+    appState.timetable.semester = '1';
+    appState.timetable.batch = 'B1';
+    appState.timetable.entries = createB1TimetableEntries();
+    if (appState.settings) appState.settings.isSampleDataLoaded = true;
+    saveAppState();
+    renderAllUI();
+    showToast("B1 sample timetable & subjects loaded.", "success");
+}
+
+/**
+ * Starts isolated Live Demo Mode (NEVER overwrites user's real localStorage['momentumAI'])
+ */
+function startLiveDemoMode() {
+    try {
+        sessionStorage.setItem(DEMO_FLAG_KEY, '1');
+    } catch (_) {}
+    const demoState = createInitialState();
+    demoState.profile.name = "Aarav (Demo)";
+    demoState.profile.userType = "Student";
+    demoState.profile.learningLevel = "Intermediate";
+    demoState.profile.primaryGoal = "Study";
+    demoState.profile.availableTime = "2-4 hours";
+    demoState.profile.onboardingCompleted = true;
+    demoState.settings.isSampleDataLoaded = true;
+    demoState.goals.push({
+        id: generateId(),
+        type: 'Study',
+        title: 'Master Semester 1 Foundations',
+        target: 'Complete 3 chapters & 2 mock quizzes',
+        deadline: getTomorrowStr(),
+        priority: 'High',
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    });
+    const today = getTodayDateString();
+    demoState.tasks.push(
+        { id: generateId(), title: 'Revise Calculus Derivatives (20 mins)', category: 'Study', date: today, startTime: '18:00', endTime: '18:30', priority: 'high', estimatedDuration: 30, status: 'planned', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: generateId(), title: 'Practice 5 Python Loop Problems', category: 'Study', date: today, startTime: '19:00', endTime: '19:45', priority: 'medium', estimatedDuration: 45, status: 'planned', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: generateId(), title: 'Read English Summary Notes', category: 'Study', date: today, startTime: '08:00', endTime: '08:25', priority: 'low', estimatedDuration: 25, status: 'completed', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+    );
+    demoState.habits.push(
+        { id: generateId(), title: 'Read 20 mins daily', targetDays: 7, streak: 2, completions: [today], archived: false, createdAt: new Date().toISOString() }
+    );
+    appState = demoState;
+    seedB1SubjectsIfEmpty();
+    seedB1TimetableIfEmpty();
+    saveAppState(appState);
+    applyTheme(appState.settings.theme);
+    applyLearningLevel(appState.profile.learningLevel);
+    checkOnboardingState();
+    renderAllUI();
+    if (typeof renderDemoBanner === 'function') renderDemoBanner();
+    showToast("Live Demo Mode active — your personal data is untouched.", "info");
+}
+
+function exitLiveDemoMode() {
+    try {
+        sessionStorage.removeItem(DEMO_FLAG_KEY);
+    } catch (_) {}
+    localStorage.removeItem(DEMO_STORAGE_KEY);
+    loadAppState();
+    applyTheme(appState.settings.theme);
+    applyLearningLevel(appState.profile.learningLevel);
+    checkOnboardingState();
+    renderAllUI();
+    if (typeof renderDemoBanner === 'function') renderDemoBanner();
+    showToast("Exited Live Demo Mode. Your personal workspace is restored.", "success");
+}
+
+function clearDemoModeData() {
+    localStorage.removeItem(DEMO_STORAGE_KEY);
+    if (isDemoMode()) {
+        exitLiveDemoMode();
+    } else {
+        if (appState.settings) appState.settings.isSampleDataLoaded = false;
+        saveAppState();
+        showToast("Demo cache cleared.", "success");
+    }
+}
+
+/**
+ * Quick Onboarding Presets
+ */
+function applyOnboardingPreset(presetKey) {
+    const presets = {
+        engineering: {
+            userType: 'Student', learningLevel: 'Intermediate', primaryGoal: 'Study', availableTime: '2-4 hours',
+            goalTitle: 'Stay ahead in Semester 1 Engineering', category: 'Study', target: '3.5h focused study daily', priority: 'High',
+            loadB1: true
+        },
+        jee: {
+            userType: 'Student', learningLevel: 'Advanced', primaryGoal: 'Study', availableTime: '4-6 hours',
+            goalTitle: 'JEE Main & Advanced Preparation', category: 'Study', target: '60 practice problems daily', priority: 'High',
+            subjects: ['Physics', 'Chemistry', 'Mathematics']
+        },
+        kcet: {
+            userType: 'Student', learningLevel: 'Advanced', primaryGoal: 'Study', availableTime: '4-6 hours',
+            goalTitle: 'KCET Speed & Accuracy Sprint', category: 'Study', target: '1 mock paper every 3 days', priority: 'High',
+            subjects: ['Physics', 'Chemistry', 'Mathematics', 'Biology']
+        },
+        sprint: {
+            userType: 'Student', learningLevel: 'Intermediate', primaryGoal: 'Study', availableTime: '2-4 hours',
+            goalTitle: '14-Day Exam Revision Sprint', category: 'Study', target: 'Revise 2 chapters per day', priority: 'High',
+            subjects: ['Core Subject 1', 'Core Subject 2', 'Revision & Tests']
+        },
+        general: {
+            userType: 'Student', learningLevel: 'Beginner', primaryGoal: 'Personal', availableTime: '1-2 hours',
+            goalTitle: 'Build Daily Study & Habit Momentum', category: 'Personal', target: 'Finish 3 small quests daily', priority: 'Medium',
+            subjects: ['Math', 'Science', 'Reading']
+        }
+    };
+    const p = presets[presetKey];
+    if (!p) return;
+
+    draftProfile.userType = p.userType;
+    draftProfile.learningLevel = p.learningLevel;
+    draftProfile.primaryGoal = p.primaryGoal;
+    draftProfile.availableTime = p.availableTime;
+    draftGoal.title = p.goalTitle;
+    draftGoal.category = p.category;
+    draftGoal.target = p.target;
+    draftGoal.priority = p.priority;
+
+    if (p.loadB1) {
+        loadB1SampleData();
+    } else if (Array.isArray(p.subjects) && appState.subjects.length === 0) {
+        const now = new Date().toISOString();
+        p.subjects.forEach(name => {
+            appState.subjects.push({ id: generateId(), name, goalType: presetKey.toUpperCase(), active: true, createdAt: now, updatedAt: now });
+        });
+        saveAppState();
+    }
+
+    syncOptionCards('user-type-options', draftProfile.userType);
+    syncOptionCards('learning-level-options', draftProfile.learningLevel);
+    syncOptionCards('primary-goal-options', draftProfile.primaryGoal);
+    syncOptionCards('available-time-options', draftProfile.availableTime);
+    const goalTitleEl = document.getElementById('input-goal-title');
+    if (goalTitleEl) goalTitleEl.value = draftGoal.title;
+    const goalTargetEl = document.getElementById('input-goal-target');
+    if (goalTargetEl) goalTargetEl.value = draftGoal.target;
+
+    showToast(`Applied "${presetKey.toUpperCase()}" quick preset!`, "success");
+}
+
+/**
+ * Exports weekly timetable entries as a standard .ics iCalendar file
+ */
+function exportTimetableICS() {
+    const entries = (appState.timetable && Array.isArray(appState.timetable.entries)) ? appState.timetable.entries : [];
+    if (entries.length === 0) {
+        showToast("No timetable entries to export yet.", "warning");
+        return;
+    }
+    const dayToRRule = { monday: 'MO', tuesday: 'TU', wednesday: 'WE', thursday: 'TH', friday: 'FR', saturday: 'SA', sunday: 'SU' };
+    const dayToOffset = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+    const now = new Date();
+    const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Momentum AI//Timetable Export//EN',
+        'CALSCALE:GREGORIAN'
+    ];
+
+    entries.forEach(e => {
+        const targetDay = dayToOffset[e.day] ?? 1;
+        const base = new Date(now);
+        const diff = (targetDay - base.getDay() + 7) % 7;
+        base.setDate(base.getDate() + diff);
+        const dateCompact = formatLocalDate(base).replace(/-/g, '');
+        const startCompact = String(e.startTime || '09:00').replace(':', '') + '00';
+        const endCompact = String(e.endTime || '10:00').replace(':', '') + '00';
+        const rruleDay = dayToRRule[e.day] || 'MO';
+        lines.push(
+            'BEGIN:VEVENT',
+            `UID:${e.id}@momentum-ai.local`,
+            `SUMMARY:${String(e.title || 'Class').replace(/[,;\\]/g, '')}`,
+            `DTSTART:${dateCompact}T${startCompact}`,
+            `DTEND:${dateCompact}T${endCompact}`,
+            `RRULE:FREQ=WEEKLY;BYDAY=${rruleDay}`,
+            `LOCATION:${String(e.classroom || '').replace(/[,;\\]/g, '')}`,
+            `DESCRIPTION:${String(e.notes || e.type || '').replace(/\n/g, ' ')}`,
+            'END:VEVENT'
+        );
+    });
+
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `momentum_timetable_${getTodayDateString()}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Timetable exported as ICS calendar file.", "success");
+}
+
+/**
+ * Exports generated study plans as a clean printable Markdown summary
+ */
+function exportStudyPlanText() {
+    const plans = Array.isArray(appState.studyPlans) ? appState.studyPlans : [];
+    if (plans.length === 0) {
+        showToast("Generate a study plan first to export it.", "warning");
+        return;
+    }
+    const lines = ['# Momentum AI — Study Plan Export', `Generated: ${getTodayDateString()}`, ''];
+    plans.forEach(p => {
+        const sub = getSubjectById(p.subjectId);
+        const ch = (appState.chapters || []).find(c => c.id === p.chapterId);
+        lines.push(`- **${p.date}** (${p.startTime}–${p.endTime}): ${sub ? sub.name : 'Study'}${ch ? ' — ' + ch.name : ''} [${p.durationMinutes} min]`);
+        if (p.reason) lines.push(`  - Why: ${p.reason}`);
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `momentum_study_plan_${getTodayDateString()}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Study plan exported!", "success");
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-level="intermediate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Study Help & AI Coach — Age-adaptive topic explanations, practice questions, and pattern insights.">
+    <title>Study Help &amp; AI Coach — Momentum AI</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#faf9f6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="coach">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="shared-header-slot"></div>
+
+    <div class="app-body-wrapper">
+        <div class="app-body">
+            <div id="shared-sidebar-slot"></div>
+
+            <main id="main-content" class="app-main">
+                <section id="view-aicoach" class="view-panel active" aria-label="Study Help and AI Coach">
+                    <div class="panel-header section-spacing">
+                        <div>
+                            <h1 class="heading-display">Study Help &amp; AI Coach</h1>
+                            <p class="text-secondary body-text mt-xs">Understand tough topics at your level, create practice questions, and spot schedule patterns.</p>
+                        </div>
+                        <button type="button" id="btn-refresh-aicoach" class="btn btn-secondary btn-sm">Re-evaluate Patterns</button>
+                    </div>
+
+                    <!-- Explain This To Me -->
+                    <section class="card section-spacing explain-card" aria-labelledby="explain-title">
+                        <span class="card-caption">Explain This To Me • Adapts to Your Learning Level</span>
+                        <h2 class="heading-subheading mt-xs" id="explain-title">What topic would you like to understand?</h2>
+                        <p class="text-secondary text-small mb-md">Type any subject or concept to get a step-by-step breakdown, example, 3 self-check questions, and a mini revision schedule. Runs 100% locally &amp; child-safe.</p>
+                        <form id="explain-topic-form" class="explain-topic-form">
+                            <label for="explain-topic-input" class="sr-only">Topic or concept</label>
+                            <input id="explain-topic-input" class="form-input" type="text" maxlength="160" placeholder="e.g. Photosynthesis, Fractions, Binary Search, Newton's Laws">
+                            <button class="btn btn-primary" type="submit">Explain This To Me</button>
+                        </form>
+                        <div class="btn-group mt-sm">
+                            <button type="button" class="btn btn-secondary btn-sm quick-topic-btn" data-topic="Fractions and equivalent ratios">Try: Fractions</button>
+                            <button type="button" class="btn btn-secondary btn-sm quick-topic-btn" data-topic="Photosynthesis in plants">Try: Photosynthesis</button>
+                            <button type="button" class="btn btn-secondary btn-sm quick-topic-btn" data-topic="Binary Search Algorithm">Try: Binary Search</button>
+                        </div>
+                        <div id="explain-topic-answer" class="explain-topic-answer hidden" role="status" aria-live="polite"></div>
+                    </section>
+
+                    <!-- Rule-Based AI Coach Engine -->
+                    <section class="card section-spacing" id="aicoach-status-card">
+                        <div class="flex-header">
+                            <div>
+                                <span class="card-caption">Deterministic Pattern Engine</span>
+                                <h2 class="heading-subheading mt-xs" id="aicoach-data-sufficiency-title">Evaluating activity logs...</h2>
+                                <p class="text-secondary text-small mt-xs" id="aicoach-data-sufficiency-desc">Evaluates your stored local records with zero external tracking.</p>
+                            </div>
+                            <span class="nav-tag" id="aicoach-rules-triggered-badge">0 active</span>
+                        </div>
+                    </section>
+
+                    <section class="card section-spacing" id="aicoach-conflicts-section">
+                        <h2 class="heading-subheading mb-sm">Schedule Conflicts &amp; Overloads</h2>
+                        <div id="aicoach-conflicts-container"></div>
+                    </section>
+
+                    <section class="card section-spacing" id="aicoach-patterns-section">
+                        <h2 class="heading-subheading mb-sm">Observed Study &amp; Execution Patterns</h2>
+                        <div id="aicoach-patterns-container" class="grid grid-2 gap-md"></div>
+                    </section>
+
+                    <section class="card" id="aicoach-adjustments-section">
+                        <h2 class="heading-subheading mb-sm">Helpful Next Adjustments</h2>
+                        <div id="aicoach-adjustments-container"></div>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-container">
+            <span>&copy; Momentum AI — Study Help &amp; AI Coach</span>
+            <div class="footer-links"><a href="index.html">Today</a><a href="timetable.html">My Classes</a><a href="privacy.html">Privacy</a></div>
+        </div>
+    </footer>
+    <div id="shared-bottom-nav-slot"></div>
+
+    <script src="js/script.js"></script>
+    <script src="js/navigation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.quick-topic-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById('explain-topic-input');
+                    const form = document.getElementById('explain-topic-form');
+                    if (input && form) {
+                        input.value = btn.dataset.topic || '';
+                        form.dispatchEvent(new Event('submit', { cancelable: true }));
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-level="intermediate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reminders — Gentle local reminders with deduplication, snooze, and browser notifications.">
+    <title>Reminders — Momentum AI</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#faf9f6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="reminders">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="shared-header-slot"></div>
+
+    <div class="app-body-wrapper">
+        <div class="app-body">
+            <div id="shared-sidebar-slot"></div>
+
+            <main id="main-content" class="app-main">
+                <section id="view-reminders" class="view-panel active" aria-label="Reminders">
+                    <div class="panel-header section-spacing">
+                        <div>
+                            <h1 class="heading-display">Reminders</h1>
+                            <p class="text-secondary body-text mt-xs">Helpful local nudges for study blocks, hydration, and rest — never manipulative or spammy.</p>
+                        </div>
+                        <button type="button" id="btn-add-reminder" class="btn btn-primary">+ Add Reminder</button>
+                    </div>
+
+                    <section class="card section-spacing" id="reminder-permission-card">
+                        <div class="flex-header">
+                            <div>
+                                <h2 class="heading-subheading">Browser Notifications</h2>
+                                <p class="text-secondary text-small" id="reminder-permission-status-text">Local alerts work cleanly while this app is open.</p>
+                            </div>
+                            <button type="button" id="btn-request-notification-perm" class="btn btn-secondary btn-sm">Enable Notifications</button>
+                        </div>
+                    </section>
+
+                    <div class="tt-day-tabs mb-md" id="reminder-category-filters" role="tablist" aria-label="Reminder Categories">
+                        <button type="button" class="tt-day-btn active" data-category="all">All</button>
+                        <button type="button" class="tt-day-btn" data-category="study">Study</button>
+                        <button type="button" class="tt-day-btn" data-category="work">Work</button>
+                        <button type="button" class="tt-day-btn" data-category="water">Water</button>
+                        <button type="button" class="tt-day-btn" data-category="sleep">Sleep</button>
+                        <button type="button" class="tt-day-btn" data-category="exercise">Exercise</button>
+                        <button type="button" class="tt-day-btn" data-category="personal">Personal</button>
+                    </div>
+
+                    <section class="card">
+                        <div class="flex-header mb-md">
+                            <h2 class="heading-subheading">Scheduled Reminders</h2>
+                            <span class="nav-tag" id="reminders-count-badge">0 active</span>
+                        </div>
+                        <div id="reminders-list-container"></div>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal: Add Reminder -->
+    <div id="modal-reminder-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-reminder-title">
+        <div class="modal-card">
+            <div class="modal-header"><h3 class="heading-heading" id="modal-reminder-title">Add Reminder</h3><button type="button" id="btn-reminder-close" class="btn-close" aria-label="Close modal">&times;</button></div>
+            <form id="form-reminder" class="modal-body" novalidate>
+                <input type="hidden" id="reminder-input-id" value="">
+                <div class="form-group mb-md"><label for="reminder-input-title" class="form-label">Reminder Title <span class="text-danger">*</span></label><input type="text" id="reminder-input-title" class="form-input" placeholder="e.g. Review flashcards or drink water" required></div>
+                <div class="grid grid-2 gap-md mb-md">
+                    <div class="form-group"><label for="reminder-input-category" class="form-label">Category</label><select id="reminder-input-category" class="form-select"><option value="study" selected>Study</option><option value="work">Work</option><option value="water">Water</option><option value="sleep">Sleep</option><option value="exercise">Exercise</option><option value="personal">Personal</option><option value="other">Other</option></select></div>
+                    <div class="form-group"><label for="reminder-input-datetime" class="form-label">Date &amp; Time <span class="text-danger">*</span></label><input type="datetime-local" id="reminder-input-datetime" class="form-input" required></div>
+                </div>
+                <div class="form-group mb-md"><label for="reminder-input-linked-task" class="form-label">Link to Quest (Optional)</label><select id="reminder-input-linked-task" class="form-select"><option value="">No linked quest</option></select></div>
+                <div class="modal-footer"><button type="button" id="btn-reminder-cancel" class="btn btn-secondary">Cancel</button><button type="submit" class="btn btn-primary">Save Reminder</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Due Reminder Alert -->
+    <div id="modal-reminder-alert" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reminder-alert-title">
+        <div class="modal-card modal-card-sm">
+            <div class="modal-header"><h3 class="heading-heading" id="reminder-alert-title">Reminder Alert</h3><button type="button" id="btn-reminder-alert-close" class="btn-close" aria-label="Dismiss reminder">&times;</button></div>
+            <div class="modal-body">
+                <span class="nav-tag" id="reminder-alert-category">STUDY</span>
+                <h4 class="heading-subheading mt-sm mb-xs" id="reminder-alert-text">Time for planned study</h4>
+                <p class="text-secondary text-small mb-md">Handle it now or snooze gently for 15 minutes.</p>
+                <input type="hidden" id="reminder-alert-target-id" value="">
+                <div class="modal-footer">
+                    <button type="button" id="btn-reminder-alert-snooze" class="btn btn-secondary">Snooze 15m</button>
+                    <button type="button" id="btn-reminder-alert-done" class="btn btn-primary">Mark Handled</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-container">
+            <span>&copy; Momentum AI — Reminders</span>
+            <div class="footer-links"><a href="index.html">Today</a><a href="quests.html">My Quests</a><a href="privacy.html">Privacy</a></div>
+        </div>
+    </footer>
+    <div id="shared-bottom-nav-slot"></div>
+
+    <script src="js/script.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

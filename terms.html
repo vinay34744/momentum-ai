@@ -1,89 +1,64 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Momentum AI — Terms of Service. Product usage guidelines and wellness disclaimers.">
+    <meta name="description" content="Momentum AI — Terms of Service and Wellness Disclaimers.">
     <title>Terms of Service — Momentum AI</title>
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f766e">
-
-    <!-- Primary Font: IBM Plex Sans -->
+    <meta name="theme-color" content="#faf9f6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-page="terms">
     <header class="app-header">
         <div class="header-container">
-            <div class="brand">
-                <a href="index.html" class="brand-title" style="text-decoration: none;">Momentum AI</a>
-                <span class="brand-tagline">Terms of Service</span>
-            </div>
-            <div class="header-actions">
-                <a href="index.html" class="btn btn-secondary">&larr; Back to App</a>
-            </div>
+            <a href="index.html" class="brand-title-link">
+                <span class="brand-logo-mark" aria-hidden="true">M</span>
+                <span class="brand-text-group">
+                    <span class="brand-title">Momentum AI</span>
+                    <span class="brand-tagline">Terms of Service</span>
+                </span>
+            </a>
+            <a href="index.html" class="btn btn-secondary btn-sm">&larr; Back to App</a>
         </div>
     </header>
 
-    <main class="app-main" style="max-width: 900px; margin: 0 auto; padding: var(--space-8) var(--space-4);">
+    <main class="app-main" style="max-width:860px;">
         <article class="card">
-            <h1 class="heading-display mb-md">Terms of Service & Usage Guidelines</h1>
-            <p class="text-secondary text-small mb-lg">Last updated: September 21, 2026 &bull; Version 1.0.0 (Phase 0)</p>
+            <h1 class="heading-display mb-xs">Terms of Service &amp; Usage Guidelines</h1>
+            <p class="text-secondary text-small mb-lg">Local-First Educational &amp; Execution Platform</p>
 
-            <div class="alert alert-info mb-lg">
-                <div class="alert-title">Product Information Disclaimer</div>
-                <div class="alert-body">
-                    These foundational terms outline the terms of usage for Momentum AI Version 1. This document is product information and does not constitute formal legal counsel.
+            <section class="section-spacing">
+                <h2 class="heading-subheading mb-sm">1. Educational &amp; Personal Productivity Scope</h2>
+                <p class="body-text text-secondary">
+                    Momentum AI helps students and learners organize quests, weekly timetables, study sessions, and habits. Local study guidance is designed to support learning habits and is not a substitute for teachers, textbooks, or official exam syllabi.
+                </p>
+            </section>
+
+            <section class="section-spacing">
+                <h2 class="heading-subheading mb-sm">2. Wellness Disclaimer</h2>
+                <div class="alert alert-warning mb-sm">
+                    <strong>Not a Medical Tool:</strong> Sleep, hydration, exercise, and mood logs are for personal self-tracking only. Momentum AI does not diagnose, treat, or provide medical advice.
                 </div>
-            </div>
+            </section>
 
             <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">1. Product Purpose & Scope</h2>
-                <p class="body-text">
-                    Momentum AI ("Execution Over Intention") is a personal execution, study planning, habit tracking, and analytics tool. It is designed to assist users in structuring goals, tracking tasks, managing study focus, and analyzing daily habits.
+                <h2 class="heading-subheading mb-sm">3. Local Data &amp; Backups</h2>
+                <p class="body-text text-secondary">
+                    Since Momentum AI runs entirely locally in your browser without cloud sync, please export JSON backups in <a href="settings.html">Settings</a> if you want to transfer or preserve your data across devices.
                 </p>
             </section>
 
-            <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">2. Wellness & Health Disclaimer</h2>
-                <div class="alert alert-info mb-sm" style="border-color: var(--color-warning); background-color: var(--color-warning-bg); color: var(--color-warning);">
-                    <strong>Important Medical & Health Notice:</strong>
-                    Momentum AI provides self-reported tracking features for sleep, water intake, exercise, and mood for personal informational purposes only.
-                </div>
-                <ul style="margin-left: var(--space-6); line-height: 1.8;" class="body-text text-secondary">
-                    <li>Momentum AI does <strong>not</strong> provide medical diagnoses, clinical evaluations, or therapeutic treatment.</li>
-                    <li>The software is <strong>not</strong> an emergency service or crisis intervention tool.</li>
-                    <li>Always consult a qualified healthcare professional regarding medical conditions, sleep disorders, mental health concerns, or exercise regimes.</li>
-                </ul>
-            </section>
-
-            <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">3. Local Data Responsibility</h2>
-                <p class="body-text">
-                    Because Version 1 operates locally on your device, you are responsible for maintaining backups of your data. The creators of Momentum AI are not liable for data loss resulting from cleared browser storage, device failure, or unexported local data.
-                </p>
-            </section>
-
-            <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">4. Intellectual Property</h2>
-                <p class="body-text">
-                    All original software design, architecture, styling, brand concepts, and documentation associated with Momentum AI remain the intellectual property of the project author.
-                </p>
-            </section>
-
-            <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">5. Limitation of Liability</h2>
-                <p class="body-text">
-                    Momentum AI is provided "as is" without warranty of any kind, express or implied. Under no circumstances shall the authors be liable for any direct, indirect, incidental, or consequential damages arising from the use of or inability to use this software.
-                </p>
-            </section>
-
-            <div class="mt-lg pt-md" style="border-top: 1px solid var(--color-border);">
-                <a href="index.html" class="btn btn-primary">&larr; Return to Momentum AI Application</a>
+            <div class="mt-lg pt-md" style="border-top:1px solid var(--border-subtle);">
+                <a href="index.html" class="btn btn-primary">&larr; Return to Momentum AI</a>
             </div>
         </article>
     </main>
@@ -91,10 +66,7 @@
     <footer class="app-footer">
         <div class="footer-container">
             <span>&copy; Momentum AI — Execution Over Intention</span>
-            <div class="footer-links">
-                <a href="index.html" class="footer-link">Home</a>
-                <a href="privacy.html" class="footer-link">Privacy Policy</a>
-            </div>
+            <div class="footer-links"><a href="index.html">Home</a><a href="privacy.html">Privacy Policy</a></div>
         </div>
     </footer>
 </body>

@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Momentum AI — Responsive Breakpoints & Print Stylesheet
+   Breakpoints: 1440+, 1024-1439, 768-1023, 480-767, 320-479
+   ========================================================================== */
+
+/* Laptop: 1024px – 1439px */
+@media (max-width: 1439px) {
+    :root { --sidebar-width: 224px; }
+    .app-main { padding: var(--space-6); }
+}
+
+/* Tablet: 768px – 1023px */
+@media (max-width: 1023px) {
+    .app-body { grid-template-columns: minmax(0, 1fr); }
+    .mobile-menu-toggle { display: inline-flex; }
+
+    .app-nav {
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        bottom: 0;
+        width: min(280px, 84vw);
+        z-index: 200;
+        transform: translateX(-105%);
+        transition: transform var(--transition-base);
+        box-shadow: var(--shadow-lg);
+        height: calc(100dvh - var(--header-height));
+    }
+    .app-nav.nav-open { transform: translateX(0); }
+
+    .nav-backdrop {
+        position: fixed;
+        inset: var(--header-height) 0 0 0;
+        background: rgba(24, 24, 27, 0.35);
+        z-index: 190;
+    }
+
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3, .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tt-week-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Mobile: 480px – 767px */
+@media (max-width: 767px) {
+    :root { --header-height: 56px; }
+    .header-container { padding: 0 var(--space-3); gap: var(--space-2); }
+    .header-search-wrap, .brand-tagline { display: none; }
+
+    .app-main {
+        padding: var(--space-4) var(--space-3) calc(var(--bottom-nav-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+    }
+    .app-footer {
+        padding-bottom: calc(var(--bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom, 0px));
+    }
+    .mobile-bottom-nav { display: block; }
+
+    .grid-2, .grid-3, .grid-4, .option-grid, .option-grid.grid-3, .habits-grid, .badge-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .quick-add-bar { grid-template-columns: minmax(0, 1fr); }
+    .tt-week-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .task-item { flex-direction: column; align-items: flex-start; }
+    .task-item-actions { width: 100%; }
+
+    .toast-container {
+        bottom: calc(var(--bottom-nav-height) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+        right: var(--space-3); left: var(--space-3); width: auto; max-width: none;
+    }
+    .modal-backdrop { padding: var(--space-2); align-items: flex-end; }
+    .modal-card { border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 90dvh; }
+}
+
+/* Small Mobile: 320px – 479px */
+@media (max-width: 479px) {
+    .level-select-pill { display: none; }
+    .card { padding: var(--space-4); }
+    .tt-week-summary { grid-template-columns: 1fr; }
+    .focus-timer-ring { width: 180px; height: 180px; }
+    .focus-timer-value { font-size: 2.1rem; }
+}
+
+/* Print Stylesheet */
+@media print {
+    body { background: #fff !important; color: #000 !important; }
+    .app-header, .app-nav, .mobile-bottom-nav, .app-footer, .toast-container, .modal-backdrop, .btn, .study-subnav, .no-print {
+        display: none !important;
+    }
+    .app-body { display: block !important; }
+    .app-main { padding: 0 !important; max-width: 100% !important; }
+    .card { border: 1px solid #d4d4d8 !important; box-shadow: none !important; break-inside: avoid; margin-bottom: 12px; }
+    .tt-week-summary { grid-template-columns: repeat(7, 1fr) !important; }
+}

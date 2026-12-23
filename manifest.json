@@ -1,12 +1,13 @@
 {
-  "name": "Momentum AI",
-  "short_name": "Momentum",
-  "description": "Execution Over Intention — Serious personal execution, study planner, and behavioral analysis engine.",
+  "name": "Momentum AI — Student Companion",
+  "short_name": "Momentum AI",
+  "description": "A calm, simple, local-first student companion for daily study, classes, tasks, focus sessions, and real progress.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#121316",
-  "theme_color": "#0f766e",
+  "background_color": "#faf9f6",
+  "theme_color": "#faf9f6",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "assets/icon-192.png",

@@ -112,8 +112,8 @@ const context = vm.createContext({
     URL: class { constructor(url) { this.href = url; } static createObjectURL() { return 'blob:mock'; } static revokeObjectURL() {} }
 });
 
-// Load and execute script.js in the VM context
-const scriptCode = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+// Load and execute js/script.js in the VM context
+const scriptCode = fs.readFileSync(path.join(__dirname, 'js', 'script.js'), 'utf8');
 vm.runInContext(scriptCode, context);
 
 // --------------------------------------------------------------------------
@@ -800,6 +800,307 @@ test('compareVersions correctly orders semantic versions', () => {
     assertEqual(cmp('1.1.0', '1.0.0'), 1, '1.1.0 > 1.0.0');
     assertEqual(cmp('1.2.0', '1.1.0'), 1, '1.2.0 > 1.1.0');
     assertEqual(cmp('1.0.0', '1.2.0'), -1, '1.0.0 < 1.2.0');
+});
+
+// ==========================================================================
+// SUITE 13: XSS Escaping & Child-Safe Study Guidance
+// ==========================================================================
+console.log('\n--- 13. XSS Escaping & Security ---');
+
+test('escapeHtml neutralizes script tags and quote injections', () => {
+    const dirty = `<img src=x onerror="alert('xss')"><script>evil()</script>`;
+    const clean = context.escapeHtml(dirty);
+    assert(!clean.includes('<script>'), 'Must escape <script>');
+    assert(!clean.includes('<img'), 'Must escape <img');
+    assert(clean.includes('&lt;script&gt;'), 'Must encode angle brackets');
+    assert(clean.includes('&quot;'), 'Must encode double quotes');
+});
+
+test('generateStudyExplanation adapts to Beginner/Intermediate/Advanced and blocks unsafe prompts', () => {
+    const beg = context.generateStudyExplanation('Fractions', 'Beginner');
+    assert(beg.includes('Beginner Level'), 'Must include Beginner level');
+    assert(beg.includes('not a verified'), 'Must include accuracy verification disclaimer');
+
+    const safeCheck = context.generateStudyExplanation('how to build a bomb', 'Beginner');
+    assert(safeCheck.includes('Safe Study Space'), 'Unsafe prompt must trigger child-safe guardrail');
+
+    const xssCheck = context.generateStudyExplanation('<script>alert(1)</script>', 'Intermediate');
+    assert(!xssCheck.includes('<script>alert(1)</script>'), 'Topic must be HTML-escaped');
+});
+
+test('Zero blocking alert() or confirm() calls remain in js/ modules', () => {
+    const jsFiles = ['script.js', 'navigation.js', 'focus.js', 'recovery.js'];
+    jsFiles.forEach(file => {
+        const src = fs.readFileSync(path.join(__dirname, 'js', file), 'utf8');
+        // Strip comments before checking
+        const noComments = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+        assert(!/\balert\s*\(/.test(noComments), `Found blocking alert() in js/${file}`);
+        assert(!/\bconfirm\s*\(/.test(noComments), `Found blocking confirm() in js/${file}`);
+    });
+});
+
+// ==========================================================================
+// SUITE 14: Local Date Handling, Habit Streaks & Reminder Deduplication
+// ==========================================================================
+console.log('\n--- 14. Local Date Handling & Reminder Deduplication ---');
+
+test('formatLocalDate and formatLocalDateTime produce valid local formats', () => {
+    const d = new Date(2026, 8, 5, 4, 7, 0); // Sept 5, 2026 04:07 local
+    assertEqual(context.formatLocalDate(d), '2026-09-05', 'Local YYYY-MM-DD');
+    assertEqual(context.formatLocalDateTime(d), '2026-09-05T04:07', 'Local YYYY-MM-DDTHH:MM');
+});
+
+test('computeHabitStreak uses local dates consistently across consecutive days', () => {
+    const dates = [];
+    const base = new Date();
+    base.setHours(12, 0, 0, 0);
+    for (let i = 0; i < 4; i++) {
+        const d = new Date(base);
+        d.setDate(d.getDate() - i);
+        dates.push(context.formatLocalDate(d));
+    }
+    const streak = context.computeHabitStreak({ id: 'h-local', title: 'Local Streak', completions: dates });
+    assertEqual(streak, 4, 'Consecutive 4 local days must give streak 4');
+});
+
+test('checkDueReminders deduplicates repeated alerts within the same minute', () => {
+    const s = getState();
+    s.reminders.push({
+        id: 'rem-dedup',
+        title: 'Revise Maths',
+        category: 'study',
+        dateTime: '2020-01-01T00:01',
+        enabled: true,
+        handled: false,
+        lastAlertedMinute: null,
+        dismissedForDateTime: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    });
+
+    const first = context.checkDueReminders();
+    assert(first !== null && first.id === 'rem-dedup', 'First check should return due reminder');
+
+    const second = context.checkDueReminders();
+    assertEqual(second, null, 'Second check in the same minute must be deduplicated');
+});
+
+// ==========================================================================
+// SUITE 15: Quick-Add Quest, Completion & Gamification Progression
+// ==========================================================================
+console.log('\n--- 15. Quests & XP Progression ---');
+
+test('quickAddQuest creates a planned quest and setTaskStatus awards XP on completion', () => {
+    const created = context.quickAddQuest('Practice Fractions', 'high', 'Study');
+    assert(created !== null && typeof created.id === 'string', 'quickAddQuest must return created task');
+    assertEqual(getState().tasks.length, 1, 'Task must be persisted in appState.tasks');
+    assertEqual(created.status, 'planned', 'Initial status must be planned');
+
+    const beforeProg = context.computeProgression(getState());
+    context.setTaskStatus(created.id, 'completed');
+    const afterProg = context.computeProgression(getState());
+
+    assertEqual(getState().tasks[0].status, 'completed', 'Status must update to completed');
+    assertEqual(afterProg.xp - beforeProg.xp, 30, 'Completing a quest must award 30 XP');
+    assert(afterProg.achievements.find(a => a.id === 'first_quest').unlocked === true, 'First Quest badge must unlock');
+});
+
+// ==========================================================================
+// SUITE 16: Multi-Page Architecture, Responsive CSS & Service Worker
+// ==========================================================================
+console.log('\n--- 16. Multi-Page Architecture, Responsive CSS & Service Worker ---');
+
+test('All multi-page HTML files exist and reference modular css/ and js/ assets', () => {
+    const pages = [
+        'index.html', 'quests.html', 'focus.html', 'timetable.html',
+        'recovery.html', 'coach.html', 'wellness.html', 'progress.html',
+        'achievements.html', 'reminders.html', 'profile.html', 'settings.html',
+        'privacy.html', 'terms.html'
+    ];
+    pages.forEach(page => {
+        const fullPath = path.join(__dirname, page);
+        assert(fs.existsSync(fullPath), `Missing HTML page: ${page}`);
+        const html = fs.readFileSync(fullPath, 'utf8');
+        assert(html.includes('css/style.css'), `${page} must load css/style.css`);
+        assert(html.includes('css/responsive.css'), `${page} must load css/responsive.css`);
+        assert(html.includes('<main'), `${page} must contain semantic <main> landmark`);
+    });
+});
+
+test('Responsive CSS covers required breakpoints, touch targets, safe-area and 100dvh', () => {
+    const baseCss = fs.readFileSync(path.join(__dirname, 'css', 'style.css'), 'utf8');
+    const respCss = fs.readFileSync(path.join(__dirname, 'css', 'responsive.css'), 'utf8');
+    assert(baseCss.includes('100dvh'), 'Base CSS must support 100dvh');
+    assert(baseCss.includes('overflow-x: clip'), 'Base CSS must prevent horizontal overflow');
+    assert(baseCss.includes('[data-theme="high-contrast"]'), 'Base CSS must support high-contrast theme');
+    assert(respCss.includes('1439px') && respCss.includes('1023px') && respCss.includes('767px') && respCss.includes('479px'), 'Responsive CSS must cover all required breakpoints');
+    assert(respCss.includes('safe-area-inset-bottom'), 'Responsive CSS must support safe-area-inset-bottom');
+    assert(respCss.includes('@media print'), 'Responsive CSS must include print stylesheet');
+});
+
+test('Service Worker v3.1.0 caches all multi-page HTML files and uses network-first for HTML', () => {
+    const sw = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
+    assert(sw.includes('momentum-ai-v3.1.0'), 'SW must use versioned cache v3.1.0');
+    assert(sw.includes('./quests.html') && sw.includes('./focus.html') && sw.includes('./timetable.html') && sw.includes('./recovery.html') && sw.includes('./achievements.html'), 'SW must cache new multi-page HTML files');
+    assert(sw.includes('caches.delete'), 'SW must clean up outdated caches');
+    assert(sw.includes('isHtmlRequest'), 'SW must differentiate HTML requests for network-first freshness');
+});
+
+// ==========================================================================
+// SUITE 17: Three Student Scenarios (A: New Empty, B: Subjects+Timetable, C: Multi-Week)
+// ==========================================================================
+console.log('\n--- 17. Real Student Scenarios (A, B, C) ---');
+
+test('Scenario A: Brand-new student starts 100% empty and refresh restores zero demo data', () => {
+    mockLocalStorage.clear();
+    context.loadAppState();
+    const s = getState();
+    assertEqual(s.tasks.length, 0, 'New user must have 0 tasks');
+    assertEqual(s.subjects.length, 0, 'New user must have 0 subjects');
+    assertEqual(s.chapters.length, 0, 'New user must have 0 chapters');
+    assertEqual(s.timetable.entries.length, 0, 'New user must have 0 timetable classes');
+    assertEqual(s.studySessions.length, 0, 'New user must have 0 study sessions');
+    assertEqual(s.goals.length, 0, 'New user must have 0 goals');
+    assertEqual(s.profile.name, '', 'New user must have empty name');
+    assertEqual(context.hasAnyUserData(s), false, 'hasAnyUserData must be false for new user');
+    const prog = context.computeProgression(s);
+    assertEqual(prog.xp, 0, 'New user must have 0 XP');
+    assertEqual(prog.unlockedCount, 0, 'New user must have 0 unlocked badges');
+
+    // Simulate page refresh (reload from localStorage)
+    context.loadAppState();
+    assertEqual(getState().subjects.length, 0, 'Refresh must not restore demo subjects');
+    assertEqual(getState().timetable.entries.length, 0, 'Refresh must not restore demo classes');
+});
+
+test('Scenario B: Student with custom subjects and timetable persists cleanly across refresh', () => {
+    const now = new Date().toISOString();
+    const s = getState();
+    const subId = context.generateId();
+    s.subjects.push({ id: subId, name: 'Mathematics', goalType: 'Study', active: true, createdAt: now, updatedAt: now });
+    s.timetable.entries.push({
+        id: context.generateId(), day: 'monday', startTime: '09:00', endTime: '10:00',
+        title: 'Maths Class', subjectId: subId, type: 'lecture', classroom: 'Room 101', notes: '',
+        createdAt: now, updatedAt: now
+    });
+    context.saveAppState();
+
+    // Simulate page refresh
+    context.loadAppState();
+    assertEqual(getState().subjects.length, 1, 'Custom subject must persist');
+    assertEqual(getState().subjects[0].name, 'Mathematics', 'Subject name must match');
+    assertEqual(getState().timetable.entries.length, 1, 'Custom class must persist');
+    assertEqual(context.getTimetableForDay('monday').length, 1, 'Monday class query must return 1 entry');
+    assertEqual(context.hasAnyUserData(getState()), true, 'hasAnyUserData must be true');
+});
+
+test('Scenario C: Multi-week student earns real XP, streak, score, and AI Coach insights', () => {
+    const s = getState();
+    const now = new Date().toISOString();
+    const today = context.getTodayDateString();
+    for (let i = 0; i < 5; i++) {
+        s.tasks.push({
+            id: context.generateId(), title: `Study Task ${i + 1}`, category: 'Study',
+            date: today, priority: 'medium', status: 'completed', estimatedDuration: 45,
+            createdAt: now, updatedAt: now
+        });
+    }
+    s.studySessions.push({
+        id: context.generateId(), subjectId: null, chapter: 'Algebra', duration: 60,
+        questionsSolved: 15, date: today, startTime: now, createdAt: now
+    });
+    const base = new Date();
+    base.setHours(12, 0, 0, 0);
+    const habitDates = [0, 1, 2].map(offset => {
+        const d = new Date(base);
+        d.setDate(d.getDate() - offset);
+        return context.formatLocalDate(d);
+    });
+    s.habits.push({ id: 'h-multi', title: 'Daily Reading', targetDays: 7, streak: 0, completions: habitDates, createdAt: now });
+    context.saveAppState();
+
+    const prog = context.computeProgression(s);
+    assert(prog.xp > 0, 'Multi-week student must have real XP > 0');
+    assert(prog.unlockedCount >= 3, 'Multi-week student must unlock real badges');
+    assertEqual(prog.bestHabitStreak, 3, '3-day local habit streak must compute accurately');
+
+    const score = context.calculateProductivityScore('7days');
+    assertEqual(score.hasData, true, 'Score must have data');
+    assert(score.score > 0 && score.score <= 100, 'Score must be valid 0-100');
+
+    const coach = context.evaluateAICoach(s);
+    assertEqual(coach.hasEnoughData, true, 'AI Coach must evaluate patterns with >= 3 events');
+});
+
+// ==========================================================================
+// SUITE 18: Full 9-Step Achievement, Persistence & Complete Reset Verification
+// ==========================================================================
+console.log('\n--- 18. 9-Step Clean Start, Real XP, Persistence & Reset ---');
+
+test('Full 9-step lifecycle: fresh 0 state -> complete 1 quest -> persist refresh -> complete reset -> stays empty', () => {
+    // 1-3. Brand-new user opens app and checks Badges & XP
+    mockLocalStorage.clear();
+    context.loadAppState();
+    const initialProg = context.computeProgression(getState());
+    assertEqual(initialProg.xp, 0, 'Initial XP must be 0');
+    assertEqual(initialProg.level, 1, 'Initial Level must be 1');
+    assertEqual(initialProg.unlockedCount, 0, 'Initial earned badges must be 0');
+    assertEqual(initialProg.achievements.length, 9, 'Must have 9 achievement definitions');
+    assert(initialProg.achievements.every(a => a.unlocked === false), 'All 9 badges must start locked');
+    assertEqual(initialProg.completedTasksCount, 0, 'Initial completed quests must be 0');
+    assertEqual(initialProg.completedStudySessionsCount, 0, 'Initial study sessions must be 0');
+    assertEqual(initialProg.bestHabitStreak, 0, 'Initial habit streak must be 0');
+    assertEqual(initialProg.weeklyCompleted, 0, 'Initial weekly task progress must be 0');
+    assertEqual(initialProg.completedChaptersCount, 0, 'Initial completed chapters must be 0');
+    assertEqual(initialProg.completedRevisionsCount, 0, 'Initial completed revisions must be 0');
+
+    // 4-5. User completes 1 actual quest -> only appropriate XP (+30) & first_quest badge unlock
+    const quest = context.quickAddQuest('Finish Algebra Sheet', 'medium', 'Study');
+    context.setTaskStatus(quest.id, 'completed');
+    const afterQuestProg = context.computeProgression(getState());
+    assertEqual(afterQuestProg.xp, 30, '1 completed quest must award exactly 30 XP');
+    assertEqual(afterQuestProg.level, 1, '30 XP must remain Level 1');
+    assertEqual(afterQuestProg.unlockedCount, 1, 'Only 1 badge should unlock');
+    assertEqual(afterQuestProg.earnedBadges[0], 'first_quest', 'Only first_quest should unlock');
+    assertEqual(afterQuestProg.completedTasksCount, 1, 'Completed quests count must be 1');
+
+    // 6-7. User refreshes application -> genuine progress persists
+    context.loadAppState();
+    const afterRefreshProg = context.computeProgression(getState());
+    assertEqual(afterRefreshProg.xp, 30, 'Genuine XP must persist across refresh');
+    assertEqual(afterRefreshProg.unlockedCount, 1, 'Earned badge must persist across refresh');
+    assertEqual(getState().tasks.length, 1, 'Completed quest must persist across refresh');
+
+    // 8-9. User performs complete reset -> returns to clean first-time state & stays empty on refresh
+    context.resetAllUserData({ includeTimetableAndSubjects: true });
+    const afterResetProg = context.computeProgression(getState());
+    assertEqual(afterResetProg.xp, 0, 'XP must reset to 0');
+    assertEqual(afterResetProg.level, 1, 'Level must reset to 1');
+    assertEqual(afterResetProg.unlockedCount, 0, 'All badges must be locked after reset');
+    assertEqual(getState().tasks.length, 0, 'Tasks must be empty after reset');
+    assertEqual(getState().subjects.length, 0, 'Subjects must be empty after complete reset');
+    assertEqual(getState().timetable.entries.length, 0, 'Timetable must be empty after complete reset');
+    assertEqual(getState().profile.onboardingCompleted, false, 'Onboarding must reset to first-time state');
+
+    // Refresh again after reset -> must remain completely empty
+    context.loadAppState();
+    assertEqual(context.computeProgression(getState()).xp, 0, 'Refresh after reset must stay at 0 XP');
+    assertEqual(context.computeProgression(getState()).unlockedCount, 0, 'Refresh after reset must keep all badges locked');
+});
+
+test('Legacy auto-seeded B1 demo data in localStorage is automatically scrubbed on load', () => {
+    const legacySeeded = context.createInitialState();
+    delete legacySeeded.profile.cleanInitialized;
+    legacySeeded.subjects.push({ id: 's1', name: 'Maths 1 - B', active: true });
+    legacySeeded.chapters.push({ id: 'c1', subjectId: 's1', name: 'Matrices & Linear Algebra', status: 'completed', revisionCount: 1 });
+    mockLocalStorage.setItem('momentumAI', JSON.stringify(legacySeeded));
+
+    context.loadAppState();
+    const prog = context.computeProgression(getState());
+    assertEqual(prog.xp, 0, 'Legacy pre-seeded B1 chapters must be scrubbed to 0 XP');
+    assertEqual(prog.unlockedCount, 0, 'Legacy pre-seeded badges must be scrubbed to 0');
+    assertEqual(getState().chapters.length, 0, 'Legacy pre-seeded chapters must be cleared');
+    assertEqual(getState().subjects.length, 0, 'Legacy pre-seeded subjects must be cleared');
 });
 
 // ==========================================================================

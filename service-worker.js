@@ -1,29 +1,52 @@
 /**
- * Momentum AI — Service Worker (Phase 0 PWA Foundation)
- * Offline static asset caching
+ * Momentum AI — Service Worker (v2.0.0 Multi-Page PWA)
+ * - Network-first for HTML pages (prevents stale HTML indefinitely)
+ * - Cache-first with background refresh for static CSS/JS/assets
+ * - Automatic cleanup of outdated cache versions
+ * - Reliable offline fallback
  */
 
-const CACHE_NAME = 'momentum-ai-v1.2.0';
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = 'momentum-ai-v3.1.0';
+
+const HTML_PAGES = [
     './',
     './index.html',
-    './style.css',
-    './script.js',
-    './manifest.json',
+    './quests.html',
+    './focus.html',
+    './timetable.html',
+    './recovery.html',
+    './coach.html',
+    './wellness.html',
+    './progress.html',
+    './achievements.html',
+    './reminders.html',
+    './profile.html',
+    './settings.html',
     './privacy.html',
-    './terms.html',
+    './terms.html'
+];
+
+const STATIC_ASSETS = [
+    './css/style.css',
+    './css/components.css',
+    './css/dashboard.css',
+    './css/responsive.css',
+    './js/script.js',
+    './js/navigation.js',
+    './js/focus.js',
+    './js/recovery.js',
+    './manifest.json',
     './assets/icon-192.png',
     './assets/icon-512.png'
 ];
 
-// Install Event: Cache Static Assets
+const ASSETS_TO_CACHE = [...HTML_PAGES, ...STATIC_ASSETS];
+
+// Install: pre-cache app shell safely
 self.addEventListener('install', (event) => {
-    console.log('[ServiceWorker] Install Event. Pre-caching static app shell assets.');
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => {
-                return cache.addAll(ASSETS_TO_CACHE);
-            })
+            .then((cache) => cache.addAll(ASSETS_TO_CACHE))
             .then(() => self.skipWaiting())
             .catch((err) => {
                 console.warn('[ServiceWorker] Pre-cache warning:', err);
@@ -31,57 +54,65 @@ self.addEventListener('install', (event) => {
     );
 });
 
-// Activate Event: Clean up outdated caches
+// Activate: remove outdated caches and claim clients immediately
 self.addEventListener('activate', (event) => {
-    console.log('[ServiceWorker] Activate Event.');
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cache) => {
-                    if (cache !== CACHE_NAME) {
-                        console.log('[ServiceWorker] Clearing old cache:', cache);
-                        return caches.delete(cache);
-                    }
-                })
-            );
-        }).then(() => self.clients.claim())
+        caches.keys()
+            .then((cacheNames) =>
+                Promise.all(
+                    cacheNames
+                        .filter((name) => name !== CACHE_NAME)
+                        .map((oldName) => caches.delete(oldName))
+                )
+            )
+            .then(() => self.clients.claim())
     );
 });
 
-// Fetch Event: Cache First, Network Fallback Strategy
+// Fetch: network-first for HTML navigations; stale-while-revalidate for static assets
 self.addEventListener('fetch', (event) => {
-    // Only handle GET requests
     if (event.request.method !== 'GET') return;
 
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) return;
+
+    const isHtmlRequest =
+        event.request.mode === 'navigate' ||
+        (event.request.headers.get('accept') || '').includes('text/html') ||
+        url.pathname.endsWith('.html');
+
+    if (isHtmlRequest) {
+        // Network-first for HTML to avoid serving stale pages indefinitely
+        event.respondWith(
+            fetch(event.request)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200) {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return networkResponse;
+                })
+                .catch(() =>
+                    caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+                )
+        );
+        return;
+    }
+
+    // Stale-while-revalidate for CSS, JS, images, and manifest
     event.respondWith(
-        caches.match(event.request)
-            .then((cachedResponse) => {
-                if (cachedResponse) {
-                    return cachedResponse;
-                }
+        caches.match(event.request).then((cachedResponse) => {
+            const fetchPromise = fetch(event.request)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return networkResponse;
+                })
+                .catch(() => cachedResponse);
 
-                return fetch(event.request)
-                    .then((networkResponse) => {
-                        // Check valid response
-                        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-                            return networkResponse;
-                        }
-
-                        // Clone and cache network response
-                        const responseToCache = networkResponse.clone();
-                        caches.open(CACHE_NAME)
-                            .then((cache) => {
-                                cache.put(event.request, responseToCache);
-                            });
-
-                        return networkResponse;
-                    });
-            })
-            .catch(() => {
-                // Fallback for offline fetch errors
-                if (event.request.mode === 'navigate') {
-                    return caches.match('./index.html');
-                }
-            })
+            return cachedResponse || fetchPromise;
+        })
     );
 });

@@ -1,83 +1,72 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Momentum AI — Privacy Information. Details regarding local data storage and user privacy.">
-    <title>Privacy Information — Momentum AI</title>
+    <meta name="description" content="Momentum AI — Privacy & Child Safety Policy. 100% local-first data storage with zero ads or tracking.">
+    <title>Privacy &amp; Child Safety — Momentum AI</title>
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f766e">
-
-    <!-- Primary Font: IBM Plex Sans -->
+    <meta name="theme-color" content="#faf9f6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-page="privacy">
     <header class="app-header">
         <div class="header-container">
-            <div class="brand">
-                <a href="index.html" class="brand-title" style="text-decoration: none;">Momentum AI</a>
-                <span class="brand-tagline">Privacy Policy</span>
-            </div>
-            <div class="header-actions">
-                <a href="index.html" class="btn btn-secondary">&larr; Back to App</a>
-            </div>
+            <a href="index.html" class="brand-title-link">
+                <span class="brand-logo-mark" aria-hidden="true">M</span>
+                <span class="brand-text-group">
+                    <span class="brand-title">Momentum AI</span>
+                    <span class="brand-tagline">Privacy &amp; Child Safety</span>
+                </span>
+            </a>
+            <a href="index.html" class="btn btn-secondary btn-sm">&larr; Back to App</a>
         </div>
     </header>
 
-    <main class="app-main" style="max-width: 900px; margin: 0 auto; padding: var(--space-8) var(--space-4);">
+    <main class="app-main" style="max-width:860px;">
         <article class="card">
-            <h1 class="heading-display mb-md">Privacy Policy & Local Data Statement</h1>
-            <p class="text-secondary text-small mb-lg">Last updated: September 21, 2026 &bull; Version 1.0.0 (Phase 0)</p>
+            <h1 class="heading-display mb-xs">Privacy Policy &amp; Child Safety Statement</h1>
+            <p class="text-secondary text-small mb-lg">Schema v1.2.0 &bull; 100% Local-First Browser Storage</p>
 
             <div class="alert alert-info mb-lg">
-                <div class="alert-title">Notice & Product Information Disclaimer</div>
-                <div class="alert-body">
-                    This document provides accurate product information regarding data storage in Momentum AI Version 1. It is provided for informational purposes and does not constitute formal legal advice.
-                </div>
+                <strong>Plain-Language Summary (For Students &amp; Parents):</strong> Everything you write in Momentum AI stays right on your own computer or phone. We never collect emails, phone numbers, school IDs, or personal photos. There are no ads and no public leaderboards.
             </div>
 
             <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">1. Local-First Architecture</h2>
-                <p class="body-text mb-sm">
-                    Momentum AI Version 1 is designed as a local-first application. All data created within the application—including user profile information, goals, tasks, study logs, health entries, and settings—is stored directly in your browser's <code>LocalStorage</code>.
-                </p>
-                <p class="body-text">
-                    Your data remains on your device. Momentum AI does not transmit your personal records, execution metrics, or notes to external servers, cloud databases, or third-party tracking services in Version 1.
+                <h2 class="heading-subheading mb-sm">1. Local-First Data Storage</h2>
+                <p class="body-text text-secondary">
+                    All Momentum AI records — display name, learning level, quests, goals, timetable, study sessions, wellness logs, and badges — are stored exclusively in your browser’s <code>localStorage</code> under the key <code>momentumAI</code>. Nothing is sent to external servers or third-party AI APIs.
                 </p>
             </section>
 
             <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">2. Explicit Scope of Security & Storage</h2>
-                <p class="body-text mb-sm">To ensure complete transparency:</p>
-                <ul style="margin-left: var(--space-6); line-height: 1.8;" class="body-text text-secondary mb-sm">
-                    <li><strong>No Cloud Storage:</strong> Data is not synced to AWS, Google Cloud, or remote servers.</li>
-                    <li><strong>No Server-Side Encryption:</strong> Storage relies on your browser and operating system's native local storage mechanisms.</li>
-                    <li><strong>No Compliance Certifications:</strong> Version 1 does not claim formal GDPR, HIPAA, or ISO security compliance certifications.</li>
-                    <li><strong>User Control:</strong> You can inspect, export, or permanently erase your stored state at any time via the System State Inspector interface.</li>
+                <h2 class="heading-subheading mb-sm">2. Child Safety &amp; Guardian Oversight</h2>
+                <ul class="body-text text-secondary" style="margin-left:var(--space-5);line-height:1.8;">
+                    <li><strong>Minimal Personal Data:</strong> Only a display name or nickname is needed.</li>
+                    <li><strong>No Public Exposure:</strong> Student progress, streaks, and badges are never shared publicly.</li>
+                    <li><strong>No Manipulative Mechanics:</strong> No ads, no streak punishment, no paywalls, and no guilt-tripping alerts.</li>
+                    <li><strong>Guardian Safe Mode:</strong> Parents and guardians can enable Guardian Safe Mode in <a href="profile.html">My Profile</a> and inspect, export, or erase all data anytime in <a href="settings.html">Settings</a>.</li>
+                    <li><strong>Safe Local Study Guidance:</strong> Study Help runs locally with child-safe topic filters and reminds students to verify important academic facts with a teacher or textbook.</li>
                 </ul>
             </section>
 
             <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">3. LocalStorage & Browser Persistence</h2>
-                <p class="body-text mb-sm">
-                    Data stored in <code>LocalStorage</code> persists across browser sessions. However, clearing your browser cache, using private/incognito windows, or clearing site storage will remove your local data unless you have previously exported a JSON backup file.
+                <h2 class="heading-subheading mb-sm">3. Backup Responsibility</h2>
+                <p class="body-text text-secondary">
+                    Because data lives only in your browser’s local storage, clearing site data removes your records unless you export a JSON backup file in <a href="settings.html">Settings</a>.
                 </p>
             </section>
 
-            <section class="section-spacing">
-                <h2 class="heading-subheading mb-sm">4. Future Versions</h2>
-                <p class="body-text">
-                    If future phases introduce optional cloud backup, synchronization, or AI features, explicit opt-in consent and updated privacy documentation will be provided prior to any data transmission.
-                </p>
-            </section>
-
-            <div class="mt-lg pt-md" style="border-top: 1px solid var(--color-border);">
-                <a href="index.html" class="btn btn-primary">&larr; Return to Momentum AI Application</a>
+            <div class="mt-lg pt-md" style="border-top:1px solid var(--border-subtle);">
+                <a href="index.html" class="btn btn-primary">&larr; Return to Momentum AI</a>
             </div>
         </article>
     </main>
@@ -85,10 +74,7 @@
     <footer class="app-footer">
         <div class="footer-container">
             <span>&copy; Momentum AI — Execution Over Intention</span>
-            <div class="footer-links">
-                <a href="index.html" class="footer-link">Home</a>
-                <a href="terms.html" class="footer-link">Terms of Service</a>
-            </div>
+            <div class="footer-links"><a href="index.html">Home</a><a href="terms.html">Terms of Service</a></div>
         </div>
     </footer>
 </body>

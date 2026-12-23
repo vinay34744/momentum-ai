@@ -1,2258 +1,509 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="light" data-level="intermediate">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Momentum AI — Execution Over Intention. A serious, practical engine for personal execution, study planning, habit tracking, and behavioral analysis.">
-    <title>Momentum AI — Execution Over Intention</title>
-    
-    <!-- PWA Web Manifest -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f766e">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Momentum AI — A calm, simple, local-first student companion for daily study, classes, tasks, and real progress.">
+    <title>Momentum AI — Today</title>
 
-    <!-- Primary Font: IBM Plex Sans -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#faf9f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 
-    <!-- Stylesheet -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-page="dashboard">
     <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="shared-header-slot"></div>
 
-    <!-- Top Global App Header -->
-    <header class="app-header">
-        <div class="header-container">
-            <div class="brand">
-                <a href="#view-landing" class="brand-title-link" id="brand-link">
-                    <span class="brand-title">Momentum AI</span>
-                    <span class="brand-tagline">Execution Over Intention</span>
-                </a>
-            </div>
-
-            <nav class="header-nav-public" id="header-nav-public" aria-label="Public Navigation">
-                <a href="#section-problem" class="nav-public-link">The Problem</a>
-                <a href="#section-how-it-works" class="nav-public-link">How It Works</a>
-                <a href="#section-what-we-track" class="nav-public-link">What We Track</a>
-            </nav>
-
-            <div class="header-actions">
-                <span class="phase-badge" id="phase-badge" role="status" aria-label="Current phase: Phase 6 Active">Phase 6 Active</span>
-                
-                <!-- Returning User Profile Badge (Hidden on landing if onboarding incomplete) -->
-                <div id="user-profile-badge" class="user-badge hidden">
-                    <span id="badge-user-name" class="user-badge-name">User</span>
-                    <button id="btn-edit-onboarding" class="btn btn-secondary btn-sm">Edit Setup</button>
-                </div>
-
-                <div class="theme-selector">
-                    <label for="theme-select" class="sr-only">Select Theme</label>
-                    <select id="theme-select" class="theme-dropdown" aria-label="Select Theme">
-                        <option value="system">Theme: System</option>
-                        <option value="light">Theme: Light</option>
-                        <option value="dark">Theme: Dark</option>
-                    </select>
-                </div>
-
-                <button id="btn-header-cta" class="btn btn-primary btn-cta-start">Start Momentum &rarr;</button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container -->
     <div id="app-viewport">
-
         <!-- ====================================================================
-             1. PUBLIC LANDING PAGE (Shown for First-Time Users)
+             1. CLEAN FIRST-TIME WELCOME (No Demo Data, No Clutter)
              ==================================================================== -->
         <div id="view-landing" class="landing-view">
-            <!-- Hero Section -->
             <section class="landing-hero">
-                <div class="landing-container">
-                    <div class="hero-content">
-                        <span class="hero-subtitle">Execution Over Intention</span>
-                        <h1 class="heading-display hero-title">Planning is easy.<br>Execution is where systems break.</h1>
-                        <p class="body-text hero-description">
-                            Most people can make schedules, to-do lists, and reminders. The real problem is consistently executing them when motivation fades. Momentum AI tracks what you planned, what you actually completed, what you missed, and why—helping you build a realistic execution system grounded in data.
-                        </p>
-                        <div class="hero-actions">
-                            <button class="btn btn-primary btn-lg btn-cta-start hero-btn-main">Start Momentum &rarr;</button>
-                            <a href="#section-how-it-works" class="btn btn-secondary btn-lg hero-btn-sub">How it works</a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- The Problem Section -->
-            <section id="section-problem" class="landing-section">
-                <div class="landing-container">
-                    <div class="section-heading-wrapper">
-                        <h2 class="heading-heading">The Problem With Traditional Productivity</h2>
-                        <p class="text-secondary">Why conventional tools fail when life gets unpredictable.</p>
-                    </div>
-
-                    <div class="grid grid-3 gap-lg">
-                        <article class="card feature-card">
-                            <div class="card-caption">Problem 01</div>
-                            <h3 class="heading-subheading mb-sm">Overestimating Available Time</h3>
-                            <p class="body-text text-secondary text-small">
-                                People design schedules assuming 100% energy and zero interruptions. When reality intervenes, the entire plan collapses, leading to frustration and abandoned goals.
-                            </p>
-                        </article>
-
-                        <article class="card feature-card">
-                            <div class="card-caption">Problem 02</div>
-                            <h3 class="heading-subheading mb-sm">Unexplained Missed Tasks</h3>
-                            <p class="body-text text-secondary text-small">
-                                When tasks are missed, standard apps simply push them to tomorrow or mark them red. They never ask <em>why</em> the task was missed or how to adjust future workloads realistically.
-                            </p>
-                        </article>
-
-                        <article class="card feature-card">
-                            <div class="card-caption">Problem 03</div>
-                            <h3 class="heading-subheading mb-sm">Motivation vs. Consistency</h3>
-                            <p class="body-text text-secondary text-small">
-                                Relying on peak emotional motivation creates a cycle of intense bursts followed by total burnout. Sustainable progress requires consistent, manageable execution.
-                            </p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <!-- How Momentum Works Section -->
-            <section id="section-how-it-works" class="landing-section alt-bg">
-                <div class="landing-container">
-                    <div class="section-heading-wrapper">
-                        <h2 class="heading-heading">How Momentum AI Works</h2>
-                        <p class="text-secondary">A closed-loop execution system designed around human reality.</p>
-                    </div>
-
-                    <div class="execution-loop-container card">
-                        <div class="loop-grid">
-                            <div class="loop-card">
-                                <span class="loop-step-tag">01. Plan</span>
-                                <h3 class="heading-subheading text-small">Set Realistic Intentions</h3>
-                                <p class="text-secondary text-caption">Schedule tasks and goals based on actual historical capacity, not wishful thinking.</p>
-                            </div>
-                            <div class="loop-card">
-                                <span class="loop-step-tag">02. Execute</span>
-                                <h3 class="heading-subheading text-small">Focus &amp; Action</h3>
-                                <p class="text-secondary text-caption">Engage in focused work sessions and log progress accurately.</p>
-                            </div>
-                            <div class="loop-card">
-                                <span class="loop-step-tag">03. Record</span>
-                                <h3 class="heading-subheading text-small">Log Completion / Miss</h3>
-                                <p class="text-secondary text-caption">Honestly capture completed items or mark missed tasks without penalty.</p>
-                            </div>
-                            <div class="loop-card">
-                                <span class="loop-step-tag">04. Understand</span>
-                                <h3 class="heading-subheading text-small">Capture Reasons</h3>
-                                <p class="text-secondary text-caption">Record reflection notes on why delays happened (fatigue, poor estimates, emergencies).</p>
-                            </div>
-                            <div class="loop-card">
-                                <span class="loop-step-tag">05. Adapt</span>
-                                <h3 class="heading-subheading text-small">Calibrate Systems</h3>
-                                <p class="text-secondary text-caption">Use actual execution data to refine future schedules and goal deadlines.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- What Momentum Tracks Section -->
-            <section id="section-what-we-track" class="landing-section">
-                <div class="landing-container">
-                    <div class="section-heading-wrapper">
-                        <h2 class="heading-heading">Built Progressively Around Your Real Execution Data</h2>
-                        <p class="text-secondary">Phase 1 establishes your profile and core goals. Future phases expand tracking across your workflow.</p>
-                    </div>
-
-                    <div class="grid grid-2 gap-lg">
-                        <div class="card">
-                            <span class="nav-tag mb-xs inline-block">Active In Phase 1</span>
-                            <h3 class="heading-subheading mb-sm">Profile &amp; Goal Foundations</h3>
-                            <ul class="track-list text-secondary text-small">
-                                <li><strong>User Profile:</strong> Name, user type, daily focus availability, and daily routine.</li>
-                                <li><strong>Initial Goal Setup:</strong> Concrete goal targets, categories, deadlines, and priorities.</li>
-                                <li><strong>Local Storage Engine:</strong> 100% private local-first data persistence.</li>
-                            </ul>
-                        </div>
-
-                        <div class="card" style="opacity: 0.85;">
-                            <span class="nav-tag mb-xs inline-block">Upcoming Progressive Roadmap</span>
-                            <h3 class="heading-subheading mb-sm">Future Execution Modules</h3>
-                            <ul class="track-list text-secondary text-small">
-                                <li><strong>Tasks &amp; Accountability:</strong> Reason logging for missed tasks (Phase 1+).</li>
-                                <li><strong>Study &amp; Focus Sessions:</strong> Subject planners and timers (Phase 2).</li>
-                                <li><strong>Wellness &amp; Health Logs:</strong> Sleep, hydration, exercise, and mood correlation (Phase 3).</li>
-                                <li><strong>Behavioral Analytics:</strong> Execution index trends and pattern analysis (Phase 4).</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Philosophy Section -->
-            <section id="section-philosophy" class="landing-section alt-bg">
-                <div class="landing-container text-center max-w-700">
-                    <h2 class="heading-heading mb-md">Designed Around Reality, Not Punishment</h2>
-                    <p class="body-text text-secondary mb-lg">
-                        A missed task is not a moral failure—it is a data point. Momentum AI helps you adjust your system so tomorrow's plan is built on yesterday's reality.
+                <div class="landing-container hero-centered">
+                    <span class="hero-eyebrow">Private &bull; Local-First &bull; Built for Students</span>
+                    <h1 class="heading-display hero-title">A calm, simple space to plan your study and finish what matters.</h1>
+                    <p class="hero-description">
+                        Organize your classes, track homework and study tasks, use a distraction-free focus timer, and see honest progress — all stored privately on your own device.
                     </p>
-                    <button class="btn btn-primary btn-cta-start">Start Momentum &rarr;</button>
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-primary btn-lg btn-cta-start">Set up my workspace</button>
+                        <button type="button" id="btn-landing-skip" class="btn btn-secondary btn-lg">Skip setup and start fresh</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="landing-section">
+                <div class="landing-container">
+                    <div class="section-heading-wrapper">
+                        <h2 class="heading-heading">Designed for every student</h2>
+                        <p class="text-secondary text-small mt-xs">Simple enough for a 10-year-old to use on day one, flexible enough for college and exam preparation.</p>
+                    </div>
+                    <div class="grid grid-3 gap-md">
+                        <article class="card">
+                            <h3 class="heading-subheading mb-xs">Clear Daily Focus</h3>
+                            <p class="text-secondary text-small">Know what classes you have today, which tasks are pending, and what to do next without digging through menus.</p>
+                        </article>
+                        <article class="card">
+                            <h3 class="heading-subheading mb-xs">Real Progress Only</h3>
+                            <p class="text-secondary text-small">Every chart, streak, and achievement comes strictly from your actual completed tasks and study sessions.</p>
+                        </article>
+                        <article class="card">
+                            <h3 class="heading-subheading mb-xs">100% Private on Device</h3>
+                            <p class="text-secondary text-small">No sign-up, no ads, no public leaderboards. Your schedule and notes stay safely in your browser.</p>
+                        </article>
+                    </div>
                 </div>
             </section>
         </div>
 
         <!-- ====================================================================
-             2. MULTI-STEP ONBOARDING WIZARD
+             2. SIMPLE 5-STEP ONBOARDING (Fully Skippable, Zero Preloaded Data)
              ==================================================================== -->
         <div id="view-onboarding" class="onboarding-view hidden">
             <div class="onboarding-wrapper">
-                
-                <!-- Onboarding Header & Progress Bar -->
-                <div class="onboarding-header">
+                <div class="mb-md">
                     <div class="flex-header mb-xs">
-                        <span id="onboarding-step-indicator" class="text-caption text-muted">Step 1 of 6</span>
-                        <button id="btn-cancel-onboarding" class="btn-link text-caption text-muted">Exit Onboarding</button>
+                        <span id="clean-onboard-indicator" class="text-caption text-muted">Step 1 of 5</span>
+                        <button type="button" id="btn-onboard-skip-all" class="btn-link">Skip for now</button>
                     </div>
                     <div class="progress-bar-track" aria-hidden="true">
-                        <div id="onboarding-progress-fill" class="progress-bar-fill" style="width: 16.66%;"></div>
+                        <div id="clean-onboard-bar" class="progress-bar-fill" style="width: 20%;"></div>
                     </div>
                 </div>
 
-                <!-- Step Form Card Container -->
                 <div class="card onboarding-card">
-                    
-                    <!-- STEP 1: Basic Profile -->
-                    <div id="onboard-step-1" class="onboard-step active">
-                        <h2 class="heading-heading mb-xs">What should Momentum call you?</h2>
-                        <p class="text-secondary text-small mb-md">Enter your name or preferred title for your personal execution workspace.</p>
-                        
+                    <!-- Step 1: Name -->
+                    <div id="clean-step-1" class="clean-step">
+                        <h2 class="heading-heading mb-xs">What is your name?</h2>
+                        <p class="text-secondary text-small mb-md">We use your name only to greet you on this device. You can leave it blank if you prefer.</p>
                         <div class="form-group">
-                            <label for="input-profile-name" class="form-label">Your Name <span class="text-error">*</span></label>
-                            <input type="text" id="input-profile-name" class="form-input" placeholder="e.g. Alex Morgan" maxlength="40" required autocomplete="name">
-                            <div id="error-step-1" class="form-error-inline hidden">Please enter your name to proceed.</div>
+                            <label for="clean-input-name" class="form-label">Your Name or Nickname</label>
+                            <input type="text" id="clean-input-name" class="form-input" placeholder="e.g. Maya" maxlength="40" autocomplete="name">
                         </div>
                     </div>
 
-                    <!-- STEP 2: User Type -->
-                    <div id="onboard-step-2" class="onboard-step hidden">
-                        <h2 class="heading-heading mb-xs">What are you mainly using Momentum for?</h2>
-                        <p class="text-secondary text-small mb-md">Select your primary role to customize your execution framework.</p>
-
-                        <div class="option-grid gap-sm" id="user-type-options">
-                            <button type="button" class="option-card" data-value="Student">
-                                <span class="option-title">Student</span>
-                                <span class="option-desc">Preparing for exams, coursework, or structured study schedules.</span>
+                    <!-- Step 2: Education Level -->
+                    <div id="clean-step-2" class="clean-step hidden">
+                        <h2 class="heading-heading mb-xs">Choose your learning level</h2>
+                        <p class="text-secondary text-small mb-md">This adjusts how simple or detailed the interface feels. You can change it anytime.</p>
+                        <div class="option-grid grid-3" id="clean-level-grid">
+                            <button type="button" class="option-card" data-level-val="Beginner">
+                                <span class="option-title">Beginner</span>
+                                <span class="option-desc">Primary / Middle school, or anyone who prefers a simple layout.</span>
                             </button>
-                            <button type="button" class="option-card" data-value="Working Professional">
-                                <span class="option-title">Working Professional</span>
-                                <span class="option-desc">Managing daily work tasks, deadlines, and professional growth.</span>
+                            <button type="button" class="option-card selected" data-level-val="Intermediate">
+                                <span class="option-title">Intermediate</span>
+                                <span class="option-desc">High school &amp; college: timetable, subjects, tasks, and focus timer.</span>
                             </button>
-                            <button type="button" class="option-card" data-value="Freelancer">
-                                <span class="option-title">Freelancer</span>
-                                <span class="option-desc">Balancing client projects, self-directed time, and billing.</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Entrepreneur">
-                                <span class="option-title">Entrepreneur</span>
-                                <span class="option-desc">Building products, operations, and strategic company goals.</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Other">
-                                <span class="option-title">Other</span>
-                                <span class="option-desc">General personal productivity and habit execution.</span>
+                            <button type="button" class="option-card" data-level-val="Advanced">
+                                <span class="option-title">Advanced</span>
+                                <span class="option-desc">Competitive exams, mock tests, and detailed progress analytics.</span>
                             </button>
                         </div>
-                        <div id="error-step-2" class="form-error-inline hidden">Please select a user type to proceed.</div>
                     </div>
 
-                    <!-- STEP 3: Primary Goal Focus -->
-                    <div id="onboard-step-3" class="onboard-step hidden">
-                        <h2 class="heading-heading mb-xs">What do you want Momentum to help you execute consistently?</h2>
-                        <p class="text-secondary text-small mb-md">Select your main focus category or enter a custom objective.</p>
-
-                        <div class="option-grid gap-sm mb-md" id="primary-goal-options">
-                            <button type="button" class="option-card" data-value="Study">
-                                <span class="option-title">Study &amp; Academic Focus</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Work">
-                                <span class="option-title">Work &amp; Career Projects</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Fitness">
-                                <span class="option-title">Fitness &amp; Health Routines</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Personal">
-                                <span class="option-title">Personal Growth &amp; Skills</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Custom">
-                                <span class="option-title">Custom Objective</span>
-                            </button>
+                    <!-- Step 3: Add Subjects -->
+                    <div id="clean-step-3" class="clean-step hidden">
+                        <h2 class="heading-heading mb-xs">Add your subjects (optional)</h2>
+                        <p class="text-secondary text-small mb-md">Type any subject you are studying and click Add. Nothing is preloaded for you.</p>
+                        <div style="display:flex;gap:var(--space-2);">
+                            <label for="clean-subject-input" class="sr-only">Subject name</label>
+                            <input type="text" id="clean-subject-input" class="form-input" placeholder="e.g. Mathematics, Science, English" maxlength="50">
+                            <button type="button" id="btn-clean-add-subject" class="btn btn-secondary">Add</button>
                         </div>
-
-                        <div id="custom-goal-wrapper" class="form-group hidden">
-                            <label for="input-custom-goal" class="form-label">Specify Custom Objective</label>
-                            <input type="text" id="input-custom-goal" class="form-input" placeholder="e.g. Master Data Structures in 90 Days" maxlength="60">
-                        </div>
-                        <div id="error-step-3" class="form-error-inline hidden">Please select or specify your primary objective.</div>
+                        <div id="clean-subject-chips" class="subject-chip-list"></div>
                     </div>
 
-                    <!-- STEP 4: Available Daily Time -->
-                    <div id="onboard-step-4" class="onboard-step hidden">
-                        <h2 class="heading-heading mb-xs">How much focused time can you realistically give each day?</h2>
-                        <p class="text-secondary text-small mb-md">Be honest. Setting realistic time capacity prevents schedule collapse.</p>
-
-                        <div class="option-grid gap-sm" id="available-time-options">
-                            <button type="button" class="option-card" data-value="Less than 1 hour">
-                                <span class="option-title">Less than 1 hour / day</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="1-2 hours">
-                                <span class="option-title">1 – 2 hours / day</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="2-4 hours">
-                                <span class="option-title">2 – 4 hours / day</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="4-6 hours">
-                                <span class="option-title">4 – 6 hours / day</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="6+ hours">
-                                <span class="option-title">6+ hours / day</span>
-                            </button>
-                            <button type="button" class="option-card" data-value="Different schedule each day">
-                                <span class="option-title">Varies / Different schedule each day</span>
-                            </button>
-                        </div>
-                        <div id="error-step-4" class="form-error-inline hidden">Please select your available daily focus time.</div>
-                    </div>
-
-                    <!-- STEP 5: Daily Routine -->
-                    <div id="onboard-step-5" class="onboard-step hidden">
-                        <h2 class="heading-heading mb-xs">Your Typical Daily Routine</h2>
-                        <p class="text-secondary text-small mb-md">This baseline helps align future task reminders with your natural wake/sleep cycle.</p>
-
-                        <div class="grid grid-2 gap-md mb-md">
-                            <div class="form-group">
-                                <label for="input-wake-time" class="form-label">Typical Wake-Up Time</label>
-                                <input type="time" id="input-wake-time" class="form-input" value="07:00">
-                            </div>
-                            <div class="form-group">
-                                <label for="input-sleep-time" class="form-label">Typical Bedtime</label>
-                                <input type="time" id="input-sleep-time" class="form-input" value="23:00">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">When do you usually have your most usable focused time?</label>
-                            <div class="option-grid gap-xs grid-4" id="peak-focus-options">
-                                <button type="button" class="option-card text-center" data-value="Morning">Morning</button>
-                                <button type="button" class="option-card text-center" data-value="Afternoon">Afternoon</button>
-                                <button type="button" class="option-card text-center" data-value="Evening">Evening</button>
-                                <button type="button" class="option-card text-center" data-value="It varies">It varies</button>
-                            </div>
-                        </div>
-                        <div id="error-step-5" class="form-error-inline hidden">Please complete your routine details.</div>
-                    </div>
-
-                    <!-- STEP 6: Initial Concrete Goal -->
-                    <div id="onboard-step-6" class="onboard-step hidden">
-                        <h2 class="heading-heading mb-xs">Create Your First Concrete Goal</h2>
-                        <p class="text-secondary text-small mb-md">Set an initial goal you intend to work on starting today.</p>
-
+                    <!-- Step 4: Study Goal -->
+                    <div id="clean-step-4" class="clean-step hidden">
+                        <h2 class="heading-heading mb-xs">Set a study goal (optional)</h2>
+                        <p class="text-secondary text-small mb-md">What is one thing you want to focus on this week or term?</p>
                         <div class="form-group mb-sm">
-                            <label for="input-goal-title" class="form-label">Goal Name <span class="text-error">*</span></label>
-                            <input type="text" id="input-goal-title" class="form-input" placeholder="e.g. Complete Organic Chemistry Chapter 3" maxlength="80" required>
+                            <label for="clean-goal-title" class="form-label">Goal</label>
+                            <input type="text" id="clean-goal-title" class="form-input" placeholder="e.g. Finish Maths Chapter 3 by Friday" maxlength="80">
                         </div>
-
-                        <div class="grid grid-2 gap-md mb-sm">
-                            <div class="form-group">
-                                <label for="select-goal-category" class="form-label">Category</label>
-                                <select id="select-goal-category" class="form-select">
-                                    <option value="Study">Study</option>
-                                    <option value="Work">Work</option>
-                                    <option value="Projects">Projects</option>
-                                    <option value="Fitness">Fitness</option>
-                                    <option value="Personal">Personal</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="select-goal-priority" class="form-label">Priority</label>
-                                <select id="select-goal-priority" class="form-select">
-                                    <option value="High">High Priority</option>
-                                    <option value="Medium" selected>Medium Priority</option>
-                                    <option value="Low">Low Priority</option>
-                                </select>
-                            </div>
+                        <div class="form-group">
+                            <label for="clean-daily-hours" class="form-label">Daily Study Target (hours)</label>
+                            <input type="number" id="clean-daily-hours" class="form-input" min="0.5" max="12" step="0.5" value="2">
                         </div>
-
-                        <div class="grid grid-2 gap-md">
-                            <div class="form-group">
-                                <label for="input-goal-target" class="form-label">Target Metric (Optional)</label>
-                                <input type="text" id="input-goal-target" class="form-input" placeholder="e.g. 50 Practice Questions or 10 Hours">
-                            </div>
-                            <div class="form-group">
-                                <label for="input-goal-deadline" class="form-label">Target Deadline (Optional)</label>
-                                <input type="date" id="input-goal-deadline" class="form-input">
-                            </div>
-                        </div>
-                        <div id="error-step-6" class="form-error-inline hidden">Please enter a goal name to proceed.</div>
                     </div>
 
-                    <!-- STEP 7: REVIEW SCREEN -->
-                    <div id="onboard-step-review" class="onboard-step hidden">
-                        <h2 class="heading-heading mb-xs">Your Momentum Setup Review</h2>
-                        <p class="text-secondary text-small mb-md">Review your profile choices before entering your workspace.</p>
-
-                        <div class="review-table-card mb-md">
-                            <div class="review-row">
-                                <span class="review-label">Name:</span>
-                                <span id="rev-name" class="review-value">-</span>
+                    <!-- Step 5: Optional First Class -->
+                    <div id="clean-step-5" class="clean-step hidden">
+                        <h2 class="heading-heading mb-xs">Add a class to your timetable (optional)</h2>
+                        <p class="text-secondary text-small mb-md">You can add one class now or build your full weekly schedule later in My Classes.</p>
+                        <div class="form-group mb-sm">
+                            <label for="clean-tt-title" class="form-label">Class Name</label>
+                            <input type="text" id="clean-tt-title" class="form-input" placeholder="e.g. Maths Class" maxlength="60">
+                        </div>
+                        <div class="grid grid-3 gap-sm">
+                            <div class="form-group">
+                                <label for="clean-tt-day" class="form-label">Day</label>
+                                <select id="clean-tt-day" class="form-select">
+                                    <option value="monday">Monday</option><option value="tuesday">Tuesday</option>
+                                    <option value="wednesday">Wednesday</option><option value="thursday">Thursday</option>
+                                    <option value="friday">Friday</option><option value="saturday">Saturday</option>
+                                    <option value="sunday">Sunday</option>
+                                </select>
                             </div>
-                            <div class="review-row">
-                                <span class="review-label">User Type:</span>
-                                <span id="rev-usertype" class="review-value">-</span>
+                            <div class="form-group">
+                                <label for="clean-tt-start" class="form-label">Start</label>
+                                <input type="time" id="clean-tt-start" class="form-input" value="09:00">
                             </div>
-                            <div class="review-row">
-                                <span class="review-label">Primary Objective:</span>
-                                <span id="rev-objective" class="review-value">-</span>
-                            </div>
-                            <div class="review-row">
-                                <span class="review-label">Available Focus Time:</span>
-                                <span id="rev-available-time" class="review-value">-</span>
-                            </div>
-                            <div class="review-row">
-                                <span class="review-label">Daily Routine:</span>
-                                <span id="rev-routine" class="review-value">-</span>
-                            </div>
-                            <div class="review-row">
-                                <span class="review-label">Initial Goal:</span>
-                                <span id="rev-initial-goal" class="review-value">-</span>
+                            <div class="form-group">
+                                <label for="clean-tt-end" class="form-label">End</label>
+                                <input type="time" id="clean-tt-end" class="form-input" value="10:00">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Onboarding Navigation Buttons -->
                     <div class="onboarding-nav-buttons mt-md">
-                        <button type="button" id="btn-onboard-back" class="btn btn-secondary hidden">&larr; Back</button>
-                        <button type="button" id="btn-onboard-next" class="btn btn-primary ml-auto">Continue &rarr;</button>
-                        <button type="button" id="btn-onboard-finish" class="btn btn-primary ml-auto hidden">Finish Setup &amp; Start &rarr;</button>
+                        <button type="button" id="btn-clean-back" class="btn btn-secondary hidden">Back</button>
+                        <button type="button" id="btn-clean-next" class="btn btn-primary ml-auto">Continue</button>
+                        <button type="button" id="btn-clean-finish" class="btn btn-primary ml-auto hidden">Finish &amp; Open Workspace</button>
                     </div>
-
                 </div>
             </div>
         </div>
 
         <!-- ====================================================================
-             3. MAIN APPLICATION AREA (Post-Onboarding Workspace Shell)
+             3. MAIN DASHBOARD (Clean Welcome When Empty • Clear Daily Plan When Populated)
              ==================================================================== -->
         <div id="app-shell" class="app-body-wrapper hidden">
-            
             <div class="app-body">
-                <nav class="app-nav" aria-label="Main Navigation">
-                    <ul class="nav-list">
-                        <li><button class="nav-btn active" data-view="dashboard" aria-current="page">Dashboard</button></li>
-                        <li><button class="nav-btn" data-view="tasks">Tasks</button></li>
-                        <li><button class="nav-btn" data-view="today">Today</button></li>
-                        <li><button class="nav-btn" data-view="study">Study</button></li>
-                        <li><button class="nav-btn" data-view="wellness">Wellness</button></li>
-                        <li><button class="nav-btn" data-view="aicoach">AI Coach</button></li>
-                        <li><button class="nav-btn" data-view="reminders">Reminders</button></li>
-                        <li><button class="nav-btn" data-view="analytics">Analytics</button></li>
-                        <li><button class="nav-btn" data-view="settings">Settings</button></li>
-                        <li><button class="nav-btn" data-view="foundation">Foundation</button></li>
-                    </ul>
-                </nav>
+                <div id="shared-sidebar-slot"></div>
 
                 <main id="main-content" class="app-main">
-                    
-                    <!-- ====================================================================
-                         PHASE 2 DASHBOARD VIEW
-                         ==================================================================== -->
                     <section id="view-dashboard" class="view-panel active">
-                        
-                        <!-- 1. Dashboard Header (Greeting & Local Date) -->
                         <div class="panel-header section-spacing">
                             <div>
-                                <h1 class="heading-display" id="dash-greeting">Good morning, User</h1>
-                                <p class="text-secondary body-text mt-xs" id="dash-tagline">Here’s what needs your attention today.</p>
+                                <h1 class="heading-display" id="dash-greeting">Good morning</h1>
+                                <p class="text-secondary text-small mt-xs">Your daily plan at a glance.</p>
                             </div>
-                            <div class="status-indicator-online" id="dash-date-badge">
-                                <span class="dot"></span> <span id="dash-current-date">Today</span>
-                            </div>
+                            <span class="date-pill" id="dash-current-date">Today</span>
                         </div>
 
-                        <!-- 2. Current Primary Focus Card -->
-                        <section class="card section-spacing" id="dash-current-focus-card">
-                            <div class="card-caption mb-xs">Current Primary Focus</div>
-                            <div class="flex-header mb-xs">
-                                <div>
-                                    <h2 class="heading-heading" id="dash-focus-title">Build consistent execution</h2>
-                                    <p class="text-secondary text-small mt-xs" id="dash-focus-meta">Category: General Objective • Priority: Medium</p>
-                                </div>
-                                <span class="nav-tag" id="dash-focus-badge">Active Focus</span>
-                            </div>
-                            <div id="dash-focus-target-wrapper" class="mt-md pt-sm" style="border-top: 1px solid var(--color-border);">
-                                <span class="text-caption text-muted block mb-xs">Target Metric &amp; Deadline:</span>
-                                <div class="text-small text-primary" id="dash-focus-target-text">No target metric set</div>
-                            </div>
-                        </section>
-
-                        <!-- 3. Today Overview Metrics Grid -->
-                        <section class="section-spacing">
-                            <h2 class="heading-subheading mb-sm">Today Overview</h2>
-                            <div class="grid grid-4 gap-md">
-                                <article class="card">
-                                    <div class="card-caption">Planned Tasks</div>
-                                    <div class="card-value" id="dash-stat-planned">0</div>
-                                    <div class="card-subtext" id="dash-stat-planned-sub">Scheduled for today</div>
-                                </article>
-
-                                <article class="card">
-                                    <div class="card-caption">Completed Tasks</div>
-                                    <div class="card-value" id="dash-stat-completed">0</div>
-                                    <div class="card-subtext" id="dash-stat-completed-sub">Finished today</div>
-                                </article>
-
-                                <article class="card">
-                                    <div class="card-caption">Missed Tasks</div>
-                                    <div class="card-value" id="dash-stat-missed">0</div>
-                                    <div class="card-subtext" id="dash-stat-missed-sub">Unfinished / delayed</div>
-                                </article>
-
-                                <article class="card">
-                                    <div class="card-caption">Focused Time</div>
-                                    <div class="card-value" id="dash-stat-focused">0m</div>
-                                    <div class="card-subtext" id="dash-stat-focused-sub">Logged focus sessions</div>
-                                </article>
-                            </div>
-                        </section>
-
-                        <!-- 4. Today's Execution Area (Tasks Preview) -->
-                        <section class="card section-spacing" id="dash-today-execution-card">
-                            <div class="flex-header mb-sm">
-                                <div>
-                                    <h2 class="heading-subheading">Today’s Execution</h2>
-                                    <p class="text-secondary text-small">Tasks scheduled for your current day</p>
-                                </div>
-                                <div style="display:flex;align-items:center;gap:var(--space-2);">
-                                    <span class="nav-tag" id="dash-today-count-tag">0 Tasks</span>
-                                    <button id="dash-btn-add-task" class="btn btn-primary" style="padding:var(--space-1) var(--space-3);font-size:var(--font-size-caption);">+ Add Task</button>
-                                </div>
-                            </div>
-
-                            <div id="dash-today-tasks-container" class="mt-sm">
-                                <!-- Populated dynamically via script.js -->
-                            </div>
-                        </section>
-
-                        <!-- 5. Active Goals Section -->
-                        <section class="card section-spacing" id="dash-goals-card">
-                            <div class="flex-header mb-sm">
-                                <div>
-                                    <h2 class="heading-subheading">Your Active Goals</h2>
-                                    <p class="text-secondary text-small">Objectives established in your execution workspace</p>
-                                </div>
-                                <button id="dash-btn-edit-profile" class="btn btn-secondary text-caption" style="padding: 2px 8px;">Edit Setup</button>
-                            </div>
-
-                            <div id="dash-goals-list-container" class="mt-sm">
-                                <!-- Populated dynamically via script.js -->
-                            </div>
-                        </section>
-
-                        <!-- 5. Today's Schedule (Phase 6 Timetable) -->
-                        <section class="card section-spacing" id="dash-schedule-card">
-                            <div class="flex-header mb-sm">
-                                <div>
-                                    <h2 class="heading-subheading">Today&#8217;s Schedule</h2>
-                                    <p class="text-secondary text-small">Your timetable for today</p>
-                                </div>
-                                <button id="dash-btn-goto-study" class="btn btn-secondary" style="padding:var(--space-1) var(--space-3);font-size:var(--font-size-caption);">View timetable</button>
-                            </div>
-                            <!-- Next class indicator -->
-                            <div id="dash-schedule-next" class="dash-schedule-next mb-sm">
-                                <!-- Populated dynamically -->
-                            </div>
-                            <!-- Today entries list -->
-                            <div id="dash-schedule-container">
-                                <!-- Populated dynamically via script.js -->
-                            </div>
-                        </section>
-
-                        <!-- 6. Future Intelligence / Behavioral Analysis Preview -->
-                        <section class="card section-spacing">
-                            <span class="nav-tag mb-xs inline-block">Future Behavioral Intelligence</span>
-                            <h2 class="heading-subheading mb-xs">Momentum learns from your real execution</h2>
-                            <p class="body-text text-secondary text-small mb-sm">
-                                As you log daily work, study sessions, and task reflections over time, Momentum AI will analyze workload capacity, identify recurring delay triggers, and recommend calibrated schedules based on your historical consistency patterns.
-                            </p>
-                            <div class="alert alert-info text-caption mb-0" style="padding: var(--space-3);">
-                                <strong>Status:</strong> Execution data collection active. Machine intelligence insights will calibrate progressive analysis in Phase 4+.
-                            </div>
-                        </section>
-
-                        <!-- 7. State Inspector Quick Entry -->
-                        <section class="card section-spacing">
-                            <div class="flex-header">
-                                <div>
-                                    <h2 class="heading-subheading">Data Storage &amp; System State</h2>
-                                    <p class="text-secondary text-small">State schema v1.1.0 local-first browser storage</p>
-                                </div>
-                                <button id="dash-btn-view-inspector" class="btn btn-secondary">View State Inspector &rarr;</button>
-                            </div>
-                        </section>
-                    </section>
-
-                    <!-- ====================================================================
-                         PHASE 3 TASK PLANNER VIEW
-                         ==================================================================== -->
-                    <section id="view-tasks" class="view-panel hidden">
-                        <!-- Panel Header -->
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">Task Planner</h1>
-                                <p class="text-secondary body-text mt-xs">Schedule, manage, and execute your planned tasks.</p>
-                            </div>
-                            <div>
-                                <button id="btn-add-task" class="btn btn-primary">+ Add Task</button>
-                            </div>
-                        </div>
-
-                        <!-- Date Navigation & Preset Controls -->
-                        <div class="card section-spacing">
-                            <div class="task-controls-wrapper">
-                                <!-- Date Filter Tabs -->
-                                <div class="task-date-tabs" role="tablist" aria-label="Task Date Selection">
-                                    <button class="tab-btn active" data-date-preset="today" role="tab" aria-selected="true">Today</button>
-                                    <button class="tab-btn" data-date-preset="tomorrow" role="tab" aria-selected="false">Tomorrow</button>
-                                    <button class="tab-btn" data-date-preset="upcoming" role="tab" aria-selected="false">Upcoming</button>
-                                    <button class="tab-btn" data-date-preset="all" role="tab" aria-selected="false">All Tasks</button>
-                                </div>
-
-                                <!-- Custom Date Selector & Status Filter -->
-                                <div class="task-filter-group">
-                                    <div class="form-group inline-form-group">
-                                        <label for="task-date-picker" class="sr-only">Specific Date</label>
-                                        <input type="date" id="task-date-picker" class="form-input form-input-sm" aria-label="Select Specific Date">
-                                    </div>
-
-                                    <div class="form-group inline-form-group">
-                                        <label for="task-status-filter" class="sr-only">Filter by Status</label>
-                                        <select id="task-status-filter" class="form-input form-input-sm" aria-label="Filter Tasks by Status">
-                                            <option value="all">Status: All</option>
-                                            <option value="planned">Planned</option>
-                                            <option value="completed">Completed</option>
-                                            <option value="missed">Missed</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="form-group inline-form-group">
-                                        <label for="task-search-input" class="sr-only">Search Tasks</label>
-                                        <input type="text" id="task-search-input" class="form-input form-input-sm" placeholder="Search tasks..." aria-label="Search Tasks">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Task List Container -->
-                        <section class="card section-spacing">
-                            <div class="flex-header mb-md">
-                                <h2 class="heading-subheading" id="tasks-view-heading">Today’s Tasks</h2>
-                                <span class="nav-tag" id="tasks-count-badge">0 Tasks</span>
-                            </div>
-
-                            <div id="task-list-container" class="task-list">
-                                <!-- Populated dynamically via script.js -->
-                            </div>
-                        </section>
-                    </section>
-
-                    <!-- View: System Foundation (Phase 0 Inspector) -->
-                    <section id="view-foundation" class="view-panel hidden">
-                        <div class="panel-header">
-                            <div>
-                                <h1 class="heading-display">System Foundation Status</h1>
-                                <p class="text-secondary">Phase 0/1 Architectural Verification and Central State Inspector</p>
-                            </div>
-                        </div>
-
-                        <!-- System Metrics Cards Grid -->
-                        <div class="grid grid-4 gap-md section-spacing">
-                            <article class="card">
-                                <div class="card-caption">Schema Version</div>
-                                <div class="card-value" id="stat-schema-version">1.0.0</div>
-                                <div class="card-subtext">Migration pipeline active</div>
-                            </article>
-
-                            <article class="card">
-                                <div class="card-caption">Storage Engine</div>
-                                <div class="card-value" id="stat-storage-status">LocalStorage</div>
-                                <div class="card-subtext" id="stat-storage-key">Key: momentumAI</div>
-                            </article>
-
-                            <article class="card">
-                                <div class="card-caption">Service Worker</div>
-                                <div class="card-value" id="stat-sw-status">Checking...</div>
-                                <div class="card-subtext" id="stat-sw-detail">Offline Cache ready</div>
-                            </article>
-
-                            <article class="card">
-                                <div class="card-caption">Entity Records</div>
-                                <div class="card-value" id="stat-total-records">0</div>
-                                <div class="card-subtext">Across 12 data domain collections</div>
-                            </article>
-                        </div>
-
-                        <!-- Central Product Loop Architecture -->
-                        <section class="card section-spacing">
-                            <h2 class="heading-subheading">Central Product Execution Loop</h2>
-                            <p class="text-secondary body-text">Momentum AI is built around a closed-loop execution architecture to bridge the gap between planning and completion.</p>
-
-                            <div class="execution-loop-diagram">
-                                <div class="loop-step">
-                                    <span class="step-num">01</span>
-                                    <span class="step-name">Plan</span>
-                                </div>
-                                <div class="loop-arrow">&rarr;</div>
-                                <div class="loop-step">
-                                    <span class="step-num">02</span>
-                                    <span class="step-name">Reminder</span>
-                                </div>
-                                <div class="loop-arrow">&rarr;</div>
-                                <div class="loop-step">
-                                    <span class="step-num">03</span>
-                                    <span class="step-name">Execute</span>
-                                </div>
-                                <div class="loop-arrow">&rarr;</div>
-                                <div class="loop-step">
-                                    <span class="step-num">04</span>
-                                    <span class="step-name">Complete / Miss</span>
-                                </div>
-                                <div class="loop-arrow">&rarr;</div>
-                                <div class="loop-step">
-                                    <span class="step-num">05</span>
-                                    <span class="step-name">Explain</span>
-                                </div>
-                                <div class="loop-arrow">&rarr;</div>
-                                <div class="loop-step">
-                                    <span class="step-num">06</span>
-                                    <span class="step-name">Analyze</span>
-                                </div>
-                                <div class="loop-arrow">&rarr;</div>
-                                <div class="loop-step">
-                                    <span class="step-num">07</span>
-                                    <span class="step-name">Adapt</span>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Data Schema Collections Overview -->
-                        <section class="grid grid-2 gap-lg section-spacing">
-                            <article class="card">
-                                <h2 class="heading-subheading">Data Domain Collections</h2>
-                                <div class="table-container">
-                                    <table class="data-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Collection</th>
-                                                <th>Entity Schema</th>
-                                                <th>Count</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="domain-collections-tbody">
-                                            <!-- Populated via script.js -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </article>
-
-                            <article class="card">
-                                <h2 class="heading-subheading">Goal-Specific Presets Configuration</h2>
-                                <p class="text-secondary text-small mb-md">Architectural configurations ready for onboarding (JEE, NEET, KCET, UPSC):</p>
-                                <div id="presets-list" class="presets-container">
-                                    <!-- Populated via script.js -->
-                                </div>
-                            </article>
-                        </section>
-
-                        <!-- Storage & State Management Inspector -->
-                        <section class="card section-spacing">
-                            <div class="flex-header">
-                                <div>
-                                    <h2 class="heading-subheading">State Inspector &amp; Operations</h2>
-                                    <p class="text-secondary text-small">Inspect serialized LocalStorage state or perform state management actions.</p>
-                                </div>
-                                <div class="btn-group">
-                                    <button id="btn-export-json" class="btn btn-secondary">Export State JSON</button>
-                                    <button id="btn-reset-state" class="btn btn-danger">Reset State</button>
-                                </div>
-                            </div>
-
-                            <div class="state-preview-wrapper mt-md">
-                                <label for="state-json-inspector" class="text-small text-muted mb-xs block">Serialized State JSON (Read-Only Inspector):</label>
-                                <textarea id="state-json-inspector" class="code-textarea" readonly rows="10" aria-label="Serialized State JSON"></textarea>
-                            </div>
-                        </section>
-                    </section>
-
-                    <!-- Placeholder View Container for Unbuilt Modules -->
-                    <section id="view-placeholder" class="view-panel hidden">
-                        <div class="empty-state">
-                            <div class="empty-title" id="placeholder-title">Module Pending Phase Rollout</div>
-                            <p class="empty-description" id="placeholder-desc">
-                                This module is scheduled for development in a future phase. Phase 1 provides the landing page, multi-step onboarding wizard, profile persistence, and goal setup.
-                            </p>
-                            <button id="btn-back-foundation" class="btn btn-primary mt-md">Return to Workspace</button>
-                        </div>
-                    </section>
-
-                    <!-- ====================================================================
-                         PHASE 6 — STUDENT MODE & TIMETABLE VIEW
-                         ==================================================================== -->
-                    <section id="view-study" class="view-panel hidden" aria-label="Student Mode">
-
-                        <!-- Student Mode Header -->
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">Student Mode</h1>
-                                <p class="text-secondary body-text mt-xs" id="study-subheading">Manage your academic schedule, subjects, and study sessions.</p>
-                            </div>
-                        </div>
-
-                        <!-- Student Mode Sub-Navigation -->
-                        <nav class="study-subnav" aria-label="Student Mode Sections">
-                            <button class="study-nav-btn active" data-study-tab="timetable" aria-selected="true">Timetable</button>
-                            <button class="study-nav-btn" data-study-tab="overview" aria-selected="false">Overview</button>
-                            <button class="study-nav-btn" data-study-tab="planner" aria-selected="false">Study Planner</button>
-                            <button class="study-nav-btn" data-study-tab="subjects" aria-selected="false">Subjects &amp; Chapters</button>
-                            <button class="study-nav-btn" data-study-tab="sessions" aria-selected="false">Study Sessions</button>
-                            <button class="study-nav-btn" data-study-tab="tests" aria-selected="false">Mock Tests</button>
-                        </nav>
-
-                        <!-- ---- TAB: TIMETABLE ---- -->
-                        <div id="study-tab-timetable" class="study-tab-panel">
-
-                            <!-- Timetable Metadata Setup -->
-                            <section class="card section-spacing" id="tt-setup-card">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Schedule Details</h2>
-                                        <p class="text-secondary text-small" id="tt-meta-display">Institution, semester, and batch details.</p>
-                                    </div>
-                                    <button id="btn-tt-setup-toggle" class="btn btn-secondary">Edit details</button>
-                                </div>
-
-                                <!-- Inline setup form (hidden by default) -->
-                                <form id="form-tt-setup" class="tt-setup-form hidden" novalidate>
-                                    <div class="grid grid-2 gap-md mb-md">
-                                        <div class="form-group">
-                                            <label for="tt-input-institution" class="form-label">Institution <span class="text-muted">(Optional)</span></label>
-                                            <input type="text" id="tt-input-institution" class="form-input" placeholder="e.g. Newton School of Technology" maxlength="100">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="tt-input-batch" class="form-label">Batch / Section <span class="text-muted">(Optional)</span></label>
-                                            <input type="text" id="tt-input-batch" class="form-input" placeholder="e.g. B1, ECE-A, Section 2" maxlength="40">
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-2 gap-md mb-md">
-                                        <div class="form-group">
-                                            <label for="tt-input-year" class="form-label">Academic Year <span class="text-muted">(Optional)</span></label>
-                                            <input type="text" id="tt-input-year" class="form-input" placeholder="e.g. 2026-27" maxlength="20">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="tt-input-semester" class="form-label">Semester <span class="text-muted">(Optional)</span></label>
-                                            <input type="text" id="tt-input-semester" class="form-input" placeholder="e.g. 1 or Semester 1" maxlength="20">
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer" style="border-top:none;padding-top:0;justify-content:flex-start;gap:var(--space-2);">
-                                        <button type="submit" class="btn btn-primary">Save details</button>
-                                        <button type="button" id="btn-tt-setup-cancel" class="btn btn-secondary">Cancel</button>
-                                    </div>
+                        <!-- A. CLEAN WELCOME EXPERIENCE (Shown when user has 0 records) -->
+                        <div id="dash-welcome-empty" class="hidden">
+                            <section class="welcome-hero-card section-spacing">
+                                <h2 class="heading-heading mb-xs">Welcome to your clean study workspace</h2>
+                                <p class="text-secondary text-small mb-lg" style="max-width:500px;margin-inline:auto;">
+                                    Start by adding one task for today, setting up your subjects, or adding your weekly classes. Your progress will update automatically as you study.
+                                </p>
+                                <form id="welcome-quick-add-form" class="quick-add-bar" style="max-width:620px;margin:0 auto;">
+                                    <label for="welcome-quick-title" class="sr-only">Add your first task</label>
+                                    <input id="welcome-quick-title" type="text" class="form-input" placeholder="Add your first task for today (e.g. Read Chapter 1)" maxlength="100" required>
+                                    <select id="welcome-quick-category" class="form-select" aria-label="Category">
+                                        <option value="Study">Study</option>
+                                        <option value="Personal">Personal</option>
+                                        <option value="Project">Project</option>
+                                    </select>
+                                    <select id="welcome-quick-priority" class="form-select" aria-label="Priority">
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="low">Low</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Add Task</button>
                                 </form>
                             </section>
 
-                            <!-- Day Switcher -->
-                            <section class="card section-spacing" id="tt-day-switcher-card">
-                                <div class="flex-header mb-md">
-                                    <h2 class="heading-subheading" id="tt-day-heading">Weekly Timetable</h2>
-                                    <button id="btn-tt-add-entry" class="btn btn-primary">+ Add class</button>
-                                </div>
-
-                                <div class="tt-day-tabs" role="tablist" aria-label="Select day to view">
-                                    <button class="tt-day-btn" data-day="monday"    role="tab" aria-selected="false">Mon</button>
-                                    <button class="tt-day-btn" data-day="tuesday"   role="tab" aria-selected="false">Tue</button>
-                                    <button class="tt-day-btn" data-day="wednesday" role="tab" aria-selected="false">Wed</button>
-                                    <button class="tt-day-btn" data-day="thursday"  role="tab" aria-selected="false">Thu</button>
-                                    <button class="tt-day-btn" data-day="friday"    role="tab" aria-selected="false">Fri</button>
-                                    <button class="tt-day-btn" data-day="saturday"  role="tab" aria-selected="false">Sat</button>
-                                    <button class="tt-day-btn" data-day="sunday"    role="tab" aria-selected="false">Sun</button>
-                                </div>
-                            </section>
-
-                            <!-- Day Schedule Panel -->
-                            <section class="card section-spacing" id="tt-day-panel">
-                                <div class="flex-header mb-md">
-                                    <h2 class="heading-subheading" id="tt-day-panel-heading">Select a day above</h2>
-                                    <span class="nav-tag" id="tt-day-entry-count">— entries</span>
-                                </div>
-                                <div id="tt-day-entries-container" class="tt-entry-list">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-
-                            <!-- Weekly Summary -->
-                            <section class="card section-spacing" id="tt-week-summary-card">
-                                <h2 class="heading-subheading mb-sm">Week at a Glance</h2>
-                                <div id="tt-week-summary-container" class="tt-week-summary">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- ---- TAB: OVERVIEW ---- -->
-                        <div id="study-tab-overview" class="study-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <h2 class="heading-subheading mb-sm">Today&#8217;s Schedule</h2>
-                                <p class="text-secondary text-small mb-md" id="study-overview-date">Loading...</p>
-                                <div id="study-today-container" class="tt-entry-list">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                            <section class="card section-spacing">
-                                <div class="card-caption mb-xs">Next Class</div>
-                                <div id="study-next-class-container" class="study-next-class">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- ---- TAB: STUDY PLANNER (PHASE 7) ---- -->
-                        <div id="study-tab-planner" class="study-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Realistic Study Planner</h2>
-                                        <p class="text-secondary text-small">Calculates realistic study sessions fitted around classes and commitments.</p>
-                                    </div>
-                                    <div class="btn-group">
-                                        <button id="btn-planner-generate" class="btn btn-primary">Generate Plan</button>
-                                        <button id="btn-planner-regenerate" class="btn btn-secondary">Regenerate Day</button>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-3 gap-md mb-md">
-                                    <div class="form-group">
-                                        <label for="planner-input-date" class="form-label">Planning Date</label>
-                                        <input type="date" id="planner-input-date" class="form-input">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="planner-input-target-hours" class="form-label">Daily Target (Hours)</label>
-                                        <input type="number" id="planner-input-target-hours" class="form-input" min="0.5" max="12" step="0.5" value="3.5">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="planner-input-session-len" class="form-label">Preferred Session (Mins)</label>
-                                        <select id="planner-input-session-len" class="form-input">
-                                            <option value="45">45 minutes</option>
-                                            <option value="60" selected>60 minutes</option>
-                                            <option value="90">90 minutes</option>
-                                            <option value="120">120 minutes</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="card-subtext mb-md" id="planner-constraints-summary">
-                                    <!-- Constraints & free window analysis populated here -->
-                                </div>
-                            </section>
-
-                            <!-- Planned Sessions List -->
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h3 class="heading-subheading" id="planner-schedule-heading">Planned Study Sessions</h3>
-                                        <p class="text-secondary text-small" id="planner-schedule-subheading">Every session is explainable and verified against schedule constraints.</p>
-                                    </div>
-                                    <button id="btn-planner-apply-tasks" class="btn btn-secondary">Apply to Tasks</button>
-                                </div>
-
-                                <div id="planner-sessions-container" class="planner-sessions-list">
-                                    <!-- Populated dynamically via script.js -->
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- ---- TAB: SUBJECTS & CHAPTERS ---- -->
-                        <div id="study-tab-subjects" class="study-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Academic Subjects &amp; Chapters</h2>
-                                        <p class="text-secondary text-small">Manage your curriculum, syllabus progress, and chapter completion status.</p>
-                                    </div>
-                                    <button id="btn-add-subject" class="btn btn-primary">+ Add Subject</button>
-                                </div>
-
-                                <div id="subjects-container" class="grid grid-2 gap-md">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- ---- TAB: STUDY SESSIONS ---- -->
-                        <div id="study-tab-sessions" class="study-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Logged Study Sessions</h2>
-                                        <p class="text-secondary text-small">Actual completed study time, questions practiced, and focus notes.</p>
-                                    </div>
-                                    <button id="btn-log-session" class="btn btn-primary">+ Log Study Session</button>
-                                </div>
-
-                                <div class="grid grid-4 gap-md mb-md">
-                                    <article class="card">
-                                        <div class="card-caption">Total Study Hours</div>
-                                        <div class="card-value" id="stat-study-total-hours">0.0h</div>
-                                        <div class="card-subtext">Completed sessions</div>
-                                    </article>
-                                    <article class="card">
-                                        <div class="card-caption">Total Sessions</div>
-                                        <div class="card-value" id="stat-study-total-sessions">0</div>
-                                        <div class="card-subtext">Logged to date</div>
-                                    </article>
-                                    <article class="card">
-                                        <div class="card-caption">Questions Practiced</div>
-                                        <div class="card-value" id="stat-study-questions">0</div>
-                                        <div class="card-subtext">Total solved</div>
-                                    </article>
-                                    <article class="card">
-                                        <div class="card-caption">Average Accuracy</div>
-                                        <div class="card-value" id="stat-study-accuracy">—</div>
-                                        <div class="card-subtext">Where recorded</div>
-                                    </article>
-                                </div>
-
-                                <div id="study-sessions-list-container" class="study-sessions-list">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- ---- TAB: MOCK TESTS ---- -->
-                        <div id="study-tab-tests" class="study-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Mock Tests &amp; Practice Exams</h2>
-                                        <p class="text-secondary text-small">Track mock test scores, question counts, and diagnostic performance.</p>
-                                    </div>
-                                    <button id="btn-log-mock-test" class="btn btn-primary">+ Log Mock Test</button>
-                                </div>
-
-                                <div id="mock-tests-list-container" class="mock-tests-list">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                        </div>
-
-                    </section>
-
-                    <!-- ====================================================================
-                         PHASE 8 — HEALTH & HABITS VIEW
-                         ==================================================================== -->
-                    <section id="view-wellness" class="view-panel hidden" aria-label="Health and Habits">
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">Health &amp; Habits</h1>
-                                <p class="text-secondary body-text mt-xs">Track daily habits, sleep rhythm, hydration, physical activity, and focus state.</p>
+                            <div class="grid grid-3 gap-md">
+                                <a href="timetable.html#subjects" class="welcome-action-card">
+                                    <span class="welcome-icon-circle" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                    </span>
+                                    <h3 class="heading-subheading">Add your subjects</h3>
+                                    <p class="text-secondary text-small">List the subjects and chapters you want to track this term.</p>
+                                </a>
+                                <a href="timetable.html" class="welcome-action-card">
+                                    <span class="welcome-icon-circle teal" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                    </span>
+                                    <h3 class="heading-subheading">Set up your timetable</h3>
+                                    <p class="text-secondary text-small">Add your weekly classes so you always know what is next.</p>
+                                </a>
+                                <a href="focus.html" class="welcome-action-card">
+                                    <span class="welcome-icon-circle green" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+                                    </span>
+                                    <h3 class="heading-subheading">Start a focus timer</h3>
+                                    <p class="text-secondary text-small">Study calmly for 25 minutes without distractions.</p>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- Medical Disclaimer -->
-                        <div class="alert alert-warning mb-md" role="note">
-                            <strong>Personal Wellness Tracking:</strong> Momentum AI is not a medical device, diagnosis tool, or clinical system. It does not provide health predictions or medical treatments.
-                        </div>
-
-                        <!-- Wellness Sub-Navigation -->
-                        <nav class="study-subnav" aria-label="Wellness Domains">
-                            <button class="wellness-nav-btn active" data-wellness-tab="habits" aria-selected="true">Habits</button>
-                            <button class="wellness-nav-btn" data-wellness-tab="sleep" aria-selected="false">Sleep</button>
-                            <button class="wellness-nav-btn" data-wellness-tab="water" aria-selected="false">Water</button>
-                            <button class="wellness-nav-btn" data-wellness-tab="exercise" aria-selected="false">Exercise</button>
-                            <button class="wellness-nav-btn" data-wellness-tab="mood" aria-selected="false">Mood &amp; Energy</button>
-                        </nav>
-
-                        <!-- Tab: Habits -->
-                        <div id="wellness-tab-habits" class="wellness-tab-panel">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Daily Habits</h2>
-                                        <p class="text-secondary text-small">Build consistency through uninterrupted execution.</p>
-                                    </div>
-                                    <button id="btn-add-habit" class="btn btn-primary">+ Add Habit</button>
+                        <!-- B. ACTIVE WORKSPACE (Shown when user has real tasks, classes, subjects, or goals) -->
+                        <div id="dash-active-workspace">
+                            <!-- Next Important Activity -->
+                            <section class="dash-next-banner section-spacing" aria-label="Next important activity">
+                                <div>
+                                    <div class="card-caption">Up Next</div>
+                                    <div class="heading-subheading mt-xs" id="dash-next-activity-title">All clear for now</div>
+                                    <div class="text-secondary text-small" id="dash-next-activity-meta">Add a task or start a focus session.</div>
                                 </div>
-                                <div id="habits-list-container" class="habits-grid">
-                                    <!-- Populated dynamically -->
+                                <div class="btn-group">
+                                    <a href="focus.html" class="btn btn-primary btn-sm">Start Focus</a>
+                                    <a href="coach.html" class="btn btn-secondary btn-sm">Study Help</a>
                                 </div>
                             </section>
-                        </div>
 
-                        <!-- Tab: Sleep -->
-                        <div id="wellness-tab-sleep" class="wellness-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Sleep Log</h2>
-                                        <p class="text-secondary text-small">Track bedtime, wake time, and sleep duration consistency.</p>
-                                    </div>
-                                    <button id="btn-log-sleep" class="btn btn-primary">+ Log Sleep</button>
-                                </div>
-                                <div class="grid grid-3 gap-md mb-md">
-                                    <article class="card">
-                                        <div class="card-caption">Average Sleep</div>
-                                        <div class="card-value" id="stat-sleep-avg">—</div>
-                                        <div class="card-subtext">Across logged nights</div>
-                                    </article>
-                                    <article class="card">
-                                        <div class="card-caption">Latest Bedtime</div>
-                                        <div class="card-value" id="stat-sleep-last-bed">—</div>
-                                        <div class="card-subtext">Last recorded night</div>
-                                    </article>
-                                    <article class="card">
-                                        <div class="card-caption">Latest Wake Time</div>
-                                        <div class="card-value" id="stat-sleep-last-wake">—</div>
-                                        <div class="card-subtext">Last recorded morning</div>
-                                    </article>
-                                </div>
-                                <div id="sleep-logs-container" class="table-container">
-                                    <!-- Populated dynamically -->
-                                </div>
+                            <!-- Quick-Add Task -->
+                            <section class="card section-spacing" aria-label="Quick add task">
+                                <form id="dash-quick-add-form" class="quick-add-bar">
+                                    <label for="dash-quick-add-title" class="sr-only">Add a task for today</label>
+                                    <input id="dash-quick-add-title" type="text" class="form-input" placeholder="Add a task for today..." maxlength="100" required>
+                                    <select id="dash-quick-add-category" class="form-select" aria-label="Category">
+                                        <option value="Study">Study</option>
+                                        <option value="Personal">Personal</option>
+                                        <option value="Health">Health</option>
+                                        <option value="Work">Work</option>
+                                    </select>
+                                    <select id="dash-quick-add-priority" class="form-select" aria-label="Priority">
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="low">Low</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Add Task</button>
+                                </form>
                             </section>
-                        </div>
 
-                        <!-- Tab: Water -->
-                        <div id="wellness-tab-water" class="wellness-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Hydration Tracker</h2>
-                                        <p class="text-secondary text-small">Daily water consumption versus your defined target.</p>
-                                    </div>
-                                    <div class="btn-group">
-                                        <button id="btn-water-add-250" class="btn btn-secondary">+250 ml</button>
-                                        <button id="btn-water-add-500" class="btn btn-primary">+500 ml</button>
-                                    </div>
-                                </div>
-                                <div class="card section-spacing">
-                                    <div class="flex-header mb-xs">
-                                        <span class="card-caption">Today&#8217;s Intake</span>
-                                        <span class="body-text text-secondary" id="water-progress-text">0 / 2500 ml</span>
-                                    </div>
-                                    <div class="progress-bar-track mb-md">
-                                        <div id="water-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
-                                    </div>
-                                    <div class="flex-header">
-                                        <div class="form-group" style="margin-bottom:0; max-width:200px;">
-                                            <label for="water-target-input" class="form-label text-small">Daily Target (ml)</label>
-                                            <input type="number" id="water-target-input" class="form-input" min="1000" max="6000" step="250" value="2500">
+                            <!-- Today's Tasks & Today's Classes -->
+                            <div class="grid grid-2 gap-lg section-spacing">
+                                <section class="card" id="dash-today-execution-card">
+                                    <div class="flex-header mb-sm">
+                                        <div>
+                                            <h2 class="heading-subheading">Today's Tasks</h2>
+                                            <p class="text-secondary text-xs">What needs completion today</p>
                                         </div>
-                                        <button id="btn-water-reset-today" class="btn btn-secondary">Reset Today</button>
+                                        <div class="btn-group">
+                                            <span class="nav-tag" id="dash-today-count-tag">0 Tasks</span>
+                                            <a href="quests.html" class="btn btn-secondary btn-sm">View all</a>
+                                        </div>
                                     </div>
-                                </div>
-                                <div id="water-logs-history" class="table-container mt-md">
-                                    <!-- History -->
-                                </div>
-                            </section>
-                        </div>
+                                    <div id="dash-today-tasks-container" class="mt-sm"></div>
+                                </section>
 
-                        <!-- Tab: Exercise -->
-                        <div id="wellness-tab-exercise" class="wellness-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
+                                <section class="card" id="dash-schedule-card">
+                                    <div class="flex-header mb-sm">
+                                        <div>
+                                            <h2 class="heading-subheading">Today's Classes</h2>
+                                            <p class="text-secondary text-xs">From your weekly timetable</p>
+                                        </div>
+                                        <a href="timetable.html" class="btn btn-secondary btn-sm">Timetable</a>
+                                    </div>
+                                    <div id="dash-schedule-next" class="dash-schedule-next mb-sm"></div>
+                                    <div id="dash-schedule-container"></div>
+                                </section>
+                            </div>
+
+                            <!-- Real Progress Snapshot -->
+                            <section class="grid grid-4 gap-md section-spacing" aria-label="Today's progress">
+                                <article class="card">
+                                    <div class="card-caption">Planned Today</div>
+                                    <div class="card-value" id="dash-stat-planned">0</div>
+                                    <div class="card-subtext">Scheduled tasks</div>
+                                </article>
+                                <article class="card">
+                                    <div class="card-caption">Completed</div>
+                                    <div class="card-value text-success" id="dash-stat-completed">0</div>
+                                    <div class="card-subtext">Finished today</div>
+                                </article>
+                                <article class="card">
+                                    <div class="card-caption">Study Time</div>
+                                    <div class="card-value text-teal" id="dash-stat-focused">0m</div>
+                                    <div class="card-subtext">Recorded today</div>
+                                </article>
+                                <article class="card">
+                                    <div class="card-caption">Total XP</div>
+                                    <div class="card-value" id="dash-stat-xp">0</div>
+                                    <div class="card-subtext" id="dash-stat-rank">Earned from activity</div>
+                                </article>
+                                <span id="dash-stat-missed" class="hidden">0</span>
+                            </section>
+
+                            <!-- Active Goals -->
+                            <section class="card" id="dash-goals-card">
+                                <div class="flex-header mb-sm">
                                     <div>
-                                        <h2 class="heading-subheading">Exercise &amp; Activity</h2>
-                                        <p class="text-secondary text-small">Record physical sessions, durations, and intensity levels.</p>
+                                        <h2 class="heading-subheading">Study Goals</h2>
+                                        <p class="text-secondary text-xs" id="dash-focus-title">Your current priorities</p>
                                     </div>
-                                    <button id="btn-log-exercise" class="btn btn-primary">+ Log Activity</button>
+                                    <a href="profile.html" class="btn btn-secondary btn-sm">Manage goals</a>
                                 </div>
-                                <div id="exercise-logs-container" class="table-container">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- Tab: Mood & Energy -->
-                        <div id="wellness-tab-mood" class="wellness-tab-panel hidden">
-                            <section class="card section-spacing">
-                                <div class="flex-header mb-md">
-                                    <div>
-                                        <h2 class="heading-subheading">Mood &amp; Energy Check-in</h2>
-                                        <p class="text-secondary text-small">Daily mental focus and subjective energy tracking.</p>
-                                    </div>
-                                    <button id="btn-log-mood" class="btn btn-primary">+ Log Check-in</button>
-                                </div>
-                                <div id="mood-logs-container" class="table-container">
-                                    <!-- Populated dynamically -->
-                                </div>
+                                <span id="dash-focus-meta" class="hidden"></span>
+                                <span id="dash-focus-badge" class="hidden"></span>
+                                <span id="dash-focus-target-text" class="hidden"></span>
+                                <div id="dash-goals-list-container"></div>
                             </section>
                         </div>
                     </section>
-
-                    <!-- ====================================================================
-                         PHASE 9 — RULE-BASED AI COACH VIEW
-                         ==================================================================== -->
-                    <section id="view-aicoach" class="view-panel hidden" aria-label="AI Coach">
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">AI Coach V1</h1>
-                                <p class="text-secondary body-text mt-xs">Rule-based analytical observations derived strictly from your recorded actions.</p>
-                            </div>
-                            <button id="btn-refresh-aicoach" class="btn btn-secondary">Re-evaluate Patterns</button>
-                        </div>
-
-                        <!-- Data Sufficiency Banner -->
-                        <section class="card section-spacing" id="aicoach-status-card">
-                            <div class="flex-header">
-                                <div>
-                                    <span class="card-caption">Analysis Engine Status</span>
-                                    <h2 class="heading-subheading mt-xs" id="aicoach-data-sufficiency-title">Evaluating activity logs...</h2>
-                                    <p class="text-secondary text-small mt-xs" id="aicoach-data-sufficiency-desc">
-                                        Rule evaluations operate exclusively on verified local records with zero external API calls.
-                                    </p>
-                                </div>
-                                <span class="nav-tag" id="aicoach-rules-triggered-badge">0 rules active</span>
-                            </div>
-                        </section>
-
-                        <!-- Schedule Conflicts & Overload Alerts -->
-                        <section class="card section-spacing" id="aicoach-conflicts-section">
-                            <h2 class="heading-subheading mb-sm">Schedule Conflicts &amp; Overloads</h2>
-                            <div id="aicoach-conflicts-container">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </section>
-
-                        <!-- Factual Behavioral Patterns -->
-                        <section class="card section-spacing" id="aicoach-patterns-section">
-                            <h2 class="heading-subheading mb-sm">Observed Execution Patterns</h2>
-                            <p class="text-secondary text-small mb-md">Empirical patterns identified from completion history and missed task reasons.</p>
-                            <div id="aicoach-patterns-container" class="grid grid-2 gap-md">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </section>
-
-                        <!-- Practical Adjustments -->
-                        <section class="card section-spacing" id="aicoach-adjustments-section">
-                            <h2 class="heading-subheading mb-sm">Practical Adjustments</h2>
-                            <p class="text-secondary text-small mb-md">Actionable schedule and target refinements to restore execution consistency.</p>
-                            <div id="aicoach-adjustments-container">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </section>
-                    </section>
-
-                    <!-- ====================================================================
-                         PHASE 10 — REMINDERS VIEW
-                         ==================================================================== -->
-                    <section id="view-reminders" class="view-panel hidden" aria-label="Reminders">
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">Reminders</h1>
-                                <p class="text-secondary body-text mt-xs">Local alert triggers connected to tasks, goals, and accountability.</p>
-                            </div>
-                            <button id="btn-add-reminder" class="btn btn-primary">+ Add Reminder</button>
-                        </div>
-
-                        <!-- Browser Permission Status Card -->
-                        <section class="card section-spacing" id="reminder-permission-card">
-                            <div class="flex-header">
-                                <div>
-                                    <h2 class="heading-subheading">Browser Notification Permission</h2>
-                                    <p class="text-secondary text-small" id="reminder-permission-status-text">
-                                        Browser notifications allow alerts when this tab is running.
-                                    </p>
-                                </div>
-                                <button id="btn-request-notification-perm" class="btn btn-secondary">Enable Notifications</button>
-                            </div>
-                        </section>
-
-                        <!-- Category Filter Bar -->
-                        <div class="tt-day-tabs mb-md" id="reminder-category-filters" role="tablist" aria-label="Reminder Categories">
-                            <button class="tt-day-btn active" data-category="all">All</button>
-                            <button class="tt-day-btn" data-category="study">Study</button>
-                            <button class="tt-day-btn" data-category="work">Work</button>
-                            <button class="tt-day-btn" data-category="water">Water</button>
-                            <button class="tt-day-btn" data-category="sleep">Sleep</button>
-                            <button class="tt-day-btn" data-category="exercise">Exercise</button>
-                            <button class="tt-day-btn" data-category="meals">Meals</button>
-                            <button class="tt-day-btn" data-category="personal">Personal</button>
-                            <button class="tt-day-btn" data-category="other">Other</button>
-                        </div>
-
-                        <!-- Scheduled Reminders List -->
-                        <section class="card section-spacing">
-                            <div class="flex-header mb-md">
-                                <h2 class="heading-subheading">Scheduled Reminders</h2>
-                                <span class="nav-tag" id="reminders-count-badge">0 active</span>
-                            </div>
-                            <div id="reminders-list-container" class="reminders-list">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </section>
-                    </section>
-
-                    <!-- ====================================================================
-                         PHASE 11 & 12 — ANALYTICS & PRODUCTIVITY SCORE VIEW
-                         ==================================================================== -->
-                    <section id="view-analytics" class="view-panel hidden" aria-label="Analytics and Productivity Score">
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">Analytics &amp; Productivity Score</h1>
-                                <p class="text-secondary body-text mt-xs">Descriptive analysis and weighted execution scoring based on actual logs.</p>
-                            </div>
-                            <!-- Time Scope Switcher -->
-                            <div class="btn-group" role="group" aria-label="Analytics Time Scope">
-                                <button class="btn btn-secondary analytics-scope-btn" data-scope="today">Today</button>
-                                <button class="btn btn-primary analytics-scope-btn" data-scope="7days">7 Days</button>
-                                <button class="btn btn-secondary analytics-scope-btn" data-scope="30days">30 Days</button>
-                                <button class="btn btn-secondary analytics-scope-btn" data-scope="all">All Time</button>
-                            </div>
-                        </div>
-
-                        <!-- Phase 12 Productivity Score Card -->
-                        <section class="card section-spacing" id="analytics-score-card">
-                            <div class="flex-header mb-sm">
-                                <div>
-                                    <span class="card-caption">Momentum Productivity Score</span>
-                                    <div class="score-display-wrapper mt-xs">
-                                        <span class="score-large-number" id="analytics-score-val">—</span>
-                                        <span class="score-scale text-secondary">/ 100</span>
-                                    </div>
-                                </div>
-                                <div class="nav-tag" id="analytics-score-period-text">7 Days Scope</div>
-                            </div>
-                            <p class="text-secondary text-small mb-md" id="analytics-score-formula-explanation">
-                                Formula: Score = (Task Completion × 0.35) + (Study Target × 0.35) + (Habit Consistency × 0.20) + (Planning Consistency × 0.10).
-                            </p>
-                            <div class="grid grid-4 gap-md" id="score-components-grid">
-                                <article class="card">
-                                    <div class="card-caption">Tasks (35%)</div>
-                                    <div class="card-value" id="score-comp-task">—</div>
-                                    <div class="card-subtext" id="score-comp-task-sub">0.0 / 35 pts</div>
-                                </article>
-                                <article class="card">
-                                    <div class="card-caption">Study Target (35%)</div>
-                                    <div class="card-value" id="score-comp-study">—</div>
-                                    <div class="card-subtext" id="score-comp-study-sub">0.0 / 35 pts</div>
-                                </article>
-                                <article class="card">
-                                    <div class="card-caption">Habits (20%)</div>
-                                    <div class="card-value" id="score-comp-habit">—</div>
-                                    <div class="card-subtext" id="score-comp-habit-sub">0.0 / 20 pts</div>
-                                </article>
-                                <article class="card">
-                                    <div class="card-caption">Planning (10%)</div>
-                                    <div class="card-value" id="score-comp-plan">—</div>
-                                    <div class="card-subtext" id="score-comp-plan-sub">0.0 / 10 pts</div>
-                                </article>
-                            </div>
-                        </section>
-
-                        <!-- Key Metrics Summary Grid -->
-                        <section class="grid grid-4 gap-md section-spacing">
-                            <article class="card">
-                                <div class="card-caption">Tasks Completed</div>
-                                <div class="card-value" id="analytics-tasks-rate">—</div>
-                                <div class="card-subtext" id="analytics-tasks-detail">0 of 0 planned</div>
-                            </article>
-                            <article class="card">
-                                <div class="card-caption">Study Time Logged</div>
-                                <div class="card-value" id="analytics-study-hours">—</div>
-                                <div class="card-subtext" id="analytics-study-detail">0 sessions</div>
-                            </article>
-                            <article class="card">
-                                <div class="card-caption">Habit Consistency</div>
-                                <div class="card-value" id="analytics-habits-rate">—</div>
-                                <div class="card-subtext" id="analytics-habits-detail">0 completions</div>
-                            </article>
-                            <article class="card">
-                                <div class="card-caption">Average Sleep</div>
-                                <div class="card-value" id="analytics-sleep-avg">—</div>
-                                <div class="card-subtext" id="analytics-sleep-detail">0 logged nights</div>
-                            </article>
-                        </section>
-
-                        <!-- Charts & Breakdown Section -->
-                        <div class="grid grid-2 gap-lg section-spacing">
-                            <!-- Planning vs Execution Card -->
-                            <article class="card">
-                                <h2 class="heading-subheading mb-sm">Planned vs. Executed Hours</h2>
-                                <p class="text-secondary text-small mb-md">Comparison of scheduled commitment versus verified completion.</p>
-                                <div class="chart-wrapper" id="chart-plan-vs-actual-container">
-                                    <canvas id="canvas-plan-vs-actual" width="400" height="200" aria-label="Planned versus executed chart"></canvas>
-                                </div>
-                                <div class="card-subtext mt-sm" id="chart-plan-summary"></div>
-                            </article>
-
-                            <!-- Missed Reasons Breakdown Card -->
-                            <article class="card">
-                                <h2 class="heading-subheading mb-sm">Missed Tasks by Reason</h2>
-                                <p class="text-secondary text-small mb-md">Accountability breakdown of why tasks were not completed.</p>
-                                <div id="analytics-missed-reasons-container" class="table-container">
-                                    <!-- Table of reasons populated dynamically -->
-                                </div>
-                            </article>
-                        </div>
-
-                        <!-- Day-of-Week Pattern & Wellness Correlation -->
-                        <div class="grid grid-2 gap-lg section-spacing">
-                            <article class="card">
-                                <h2 class="heading-subheading mb-sm">Execution by Day of Week</h2>
-                                <div class="chart-wrapper" id="chart-weekday-container">
-                                    <canvas id="canvas-weekday-completion" width="400" height="180" aria-label="Weekday completion chart"></canvas>
-                                </div>
-                            </article>
-
-                            <article class="card">
-                                <h2 class="heading-subheading mb-sm">Hydration &amp; Exercise Summary</h2>
-                                <div class="table-container" id="analytics-wellness-summary-container">
-                                    <!-- Populated dynamically -->
-                                </div>
-                            </article>
-                        </div>
-                    </section>
-
-                    <!-- ====================================================================
-                         PHASE 13 — SETTINGS VIEW
-                         ==================================================================== -->
-                    <section id="view-settings" class="view-panel hidden" aria-label="Settings">
-                        <div class="panel-header section-spacing">
-                            <div>
-                                <h1 class="heading-display">Settings</h1>
-                                <p class="text-secondary body-text mt-xs">Manage profile, routine, academic parameters, appearance, and local storage data.</p>
-                            </div>
-                        </div>
-
-                        <!-- Profile Section -->
-                        <section class="card section-spacing">
-                            <h2 class="heading-subheading mb-sm">Profile &amp; Routine</h2>
-                            <form id="form-settings-profile" novalidate>
-                                <div class="grid grid-2 gap-md mb-md">
-                                    <div class="form-group">
-                                        <label for="settings-input-name" class="form-label">Full Name</label>
-                                        <input type="text" id="settings-input-name" class="form-input" maxlength="60">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="settings-input-usertype" class="form-label">Primary Role</label>
-                                        <select id="settings-input-usertype" class="form-input">
-                                            <option value="student">Student</option>
-                                            <option value="worker">Working Professional</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="grid grid-3 gap-md mb-md">
-                                    <div class="form-group">
-                                        <label for="settings-input-waketime" class="form-label">Wake Time</label>
-                                        <input type="time" id="settings-input-waketime" class="form-input">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="settings-input-sleeptime" class="form-label">Sleep Time</label>
-                                        <input type="time" id="settings-input-sleeptime" class="form-input">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="settings-input-focus" class="form-label">Peak Focus Period</label>
-                                        <select id="settings-input-focus" class="form-input">
-                                            <option value="Morning">Morning</option>
-                                            <option value="Afternoon">Afternoon</option>
-                                            <option value="Evening">Evening</option>
-                                            <option value="Night">Night</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <button type="submit" class="btn btn-primary">Save Profile Settings</button>
-                            </form>
-                        </section>
-
-                        <!-- Academic Profile Section -->
-                        <section class="card section-spacing">
-                            <h2 class="heading-subheading mb-sm">Academic Parameters</h2>
-                            <form id="form-settings-academic" novalidate>
-                                <div class="grid grid-2 gap-md mb-md">
-                                    <div class="form-group">
-                                        <label for="settings-input-target-exam" class="form-label">Target Exam / Goal</label>
-                                        <input type="text" id="settings-input-target-exam" class="form-input" placeholder="e.g. B.Tech Semester 1">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="settings-input-exam-date" class="form-label">Target Exam Date</label>
-                                        <input type="date" id="settings-input-exam-date" class="form-input">
-                                    </div>
-                                </div>
-                                <div class="grid grid-2 gap-md mb-md">
-                                    <div class="form-group">
-                                        <label for="settings-input-daily-study-target" class="form-label">Daily Study Target (Hours)</label>
-                                        <input type="number" id="settings-input-daily-study-target" class="form-input" min="0.5" max="14" step="0.5" value="3.5">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="settings-input-session-len" class="form-label">Default Session Length (Mins)</label>
-                                        <select id="settings-input-session-len" class="form-input">
-                                            <option value="45">45 minutes</option>
-                                            <option value="60">60 minutes</option>
-                                            <option value="90">90 minutes</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <button type="submit" class="btn btn-primary">Save Academic Settings</button>
-                            </form>
-                        </section>
-
-                        <!-- Appearance Section -->
-                        <section class="card section-spacing">
-                            <h2 class="heading-subheading mb-sm">Appearance &amp; Accessibility</h2>
-                            <div class="grid grid-2 gap-md mb-md">
-                                <div class="form-group">
-                                    <label for="settings-select-theme" class="form-label">Theme</label>
-                                    <select id="settings-select-theme" class="form-input">
-                                        <option value="system">System Default</option>
-                                        <option value="dark">Dark Theme</option>
-                                        <option value="light">Light Theme</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="settings-toggle-reduced-motion" class="form-label">Reduced Motion</label>
-                                    <select id="settings-toggle-reduced-motion" class="form-input">
-                                        <option value="false">Standard Transitions</option>
-                                        <option value="true">Reduced Motion (Accessible)</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Data Management Section -->
-                        <section class="card section-spacing">
-                            <h2 class="heading-subheading mb-sm">Data Management &amp; Persistence</h2>
-                            <p class="text-secondary text-small mb-md">
-                                All Momentum AI data resides exclusively on this device in LocalStorage.
-                            </p>
-                            <div class="btn-group mb-md">
-                                <button id="btn-settings-export-json" class="btn btn-secondary">Export State JSON</button>
-                                <label class="btn btn-secondary" for="input-settings-import-json" style="cursor: pointer;">Import State JSON</label>
-                                <input type="file" id="input-settings-import-json" accept=".json" class="hidden">
-                                <button id="btn-settings-reset-onboarding" class="btn btn-secondary">Reset Onboarding</button>
-                                <button id="btn-settings-clear-data" class="btn btn-danger">Clear All Data</button>
-                            </div>
-                        </section>
-
-                        <!-- Privacy & Legal Section -->
-                        <section class="card section-spacing">
-                            <h2 class="heading-subheading mb-sm">Privacy &amp; Terms</h2>
-                            <p class="text-secondary text-small mb-md">
-                                Momentum AI does not send your data to external cloud servers, AI LLM endpoints, or advertising networks.
-                            </p>
-                            <div class="flex-header">
-                                <a href="privacy.html" class="btn btn-secondary">Read Privacy Policy</a>
-                                <a href="terms.html" class="btn btn-secondary">Read Terms of Service</a>
-                            </div>
-                        </section>
-                    </section>
-
                 </main>
             </div>
         </div>
     </div>
 
-    <!-- ====================================================================
-         PHASE 3 TASK MODAL DIALOGS
-         ==================================================================== -->
-    <!-- Modal: Task Create / Edit -->
-    <div id="modal-task-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-task-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-task-title">Add Task</h3>
-                <button type="button" id="btn-modal-close" class="btn-close" aria-label="Close Modal">&times;</button>
-            </div>
-            <form id="form-task" class="modal-body" novalidate>
-                <input type="hidden" id="task-input-id" value="">
-                
-                <div class="form-group mb-md">
-                    <label for="task-input-title" class="form-label">Task Title <span class="text-danger">*</span></label>
-                    <input type="text" id="task-input-title" class="form-input" placeholder="e.g., Complete physics assignment" required>
-                    <div class="form-error hidden" id="error-task-title">Please enter a task title.</div>
-                </div>
-
-                <div class="form-group mb-md">
-                    <label for="task-input-description" class="form-label">Description <span class="text-muted">(Optional)</span></label>
-                    <textarea id="task-input-description" class="form-input" rows="3" placeholder="Additional details or instructions..."></textarea>
-                </div>
-
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="task-input-goal" class="form-label">Associated Goal</label>
-                        <select id="task-input-goal" class="form-input">
-                            <option value="">No Goal</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="task-input-category" class="form-label">Category</label>
-                        <select id="task-input-category" class="form-input">
-                            <option value="Study">Study</option>
-                            <option value="Work">Work</option>
-                            <option value="Project">Project</option>
-                            <option value="Personal">Personal</option>
-                            <option value="Health">Health</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-3 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="task-input-date" class="form-label">Date <span class="text-danger">*</span></label>
-                        <input type="date" id="task-input-date" class="form-input" required>
-                        <div class="form-error hidden" id="error-task-date">Please select a valid date.</div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="task-input-start-time" class="form-label">Start Time <span class="text-muted">(Optional)</span></label>
-                        <input type="time" id="task-input-start-time" class="form-input">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="task-input-end-time" class="form-label">End Time <span class="text-muted">(Optional)</span></label>
-                        <input type="time" id="task-input-end-time" class="form-input">
-                    </div>
-                </div>
-
-                <!-- Time validation error -->
-                <div class="alert alert-danger hidden mt-xs mb-sm" id="error-task-time">
-                    End time must be later than start time.
-                </div>
-
-                <!-- Overlap warning -->
-                <div class="alert alert-warning hidden mt-xs mb-sm" id="warning-task-overlap">
-                    <strong>Warning:</strong> This task overlaps with another scheduled task.
-                </div>
-
-                <div class="form-group mb-md">
-                    <label for="task-input-priority" class="form-label">Priority</label>
-                    <select id="task-input-priority" class="form-input">
-                        <option value="low">Low</option>
-                        <option value="medium" selected>Medium</option>
-                        <option value="high">High</option>
-                    </select>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" id="btn-task-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" id="btn-task-save" class="btn btn-primary">Save task</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Confirm Delete Task -->
-    <div id="modal-task-delete" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading text-danger" id="modal-delete-title">Delete Task?</h3>
-                <button type="button" id="btn-delete-close" class="btn-close" aria-label="Close Modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p class="body-text text-secondary mb-md">
-                    Are you sure you want to delete "<strong id="delete-task-title-text"></strong>"? The task will be permanently removed from this device.
-                </p>
-                <input type="hidden" id="delete-task-target-id" value="">
-                <div class="modal-footer">
-                    <button type="button" id="btn-delete-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="button" id="btn-delete-confirm" class="btn btn-danger">Delete task</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
     <footer class="app-footer">
         <div class="footer-container">
-            <div class="footer-left">
-                <span>&copy; Momentum AI — Execution Over Intention</span>
-                <span class="footer-separator">|</span>
-                <span>Version 1.2.0 (V1)</span>
-            </div>
+            <span>&copy; Momentum AI &bull; Local-First Student Companion</span>
             <div class="footer-links">
-                <a href="privacy.html" class="footer-link">Privacy Policy</a>
-                <a href="terms.html" class="footer-link">Terms of Service</a>
+                <a href="privacy.html">Privacy</a>
+                <a href="terms.html">Terms</a>
+                <a href="settings.html">Settings</a>
             </div>
         </div>
     </footer>
+    <div id="shared-bottom-nav-slot"></div>
 
-    <!-- ====================================================================
-         PHASE 6 TIMETABLE MODAL DIALOGS
-         ==================================================================== -->
+    <script src="js/script.js"></script>
+    <script src="js/navigation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Skip setup directly to clean workspace
+            document.getElementById('btn-landing-skip')?.addEventListener('click', skipOnboarding);
+            document.getElementById('btn-onboard-skip-all')?.addEventListener('click', skipOnboarding);
 
-    <!-- Modal: Timetable Entry Create / Edit -->
-    <div id="modal-tt-entry-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-tt-entry-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-tt-entry-title">Add Class</h3>
-                <button type="button" id="btn-tt-modal-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-tt-entry" class="modal-body" novalidate>
-                <input type="hidden" id="tt-entry-input-id" value="">
+            // Clean 5-step onboarding controller
+            let step = 1;
+            const totalSteps = 5;
+            let chosenLevel = 'Intermediate';
+            const tempSubjects = [];
 
-                <div class="form-group mb-md">
-                    <label for="tt-entry-input-title" class="form-label">Title <span class="text-danger">*</span></label>
-                    <input type="text" id="tt-entry-input-title" class="form-input" placeholder="e.g. Maths 1 Lab" maxlength="80" required>
-                    <div class="form-error hidden" id="error-tt-title">Please enter a title.</div>
-                </div>
+            function showCleanStep(n) {
+                step = n;
+                for (let i = 1; i <= totalSteps; i++) {
+                    document.getElementById(`clean-step-${i}`)?.classList.toggle('hidden', i !== step);
+                }
+                const ind = document.getElementById('clean-onboard-indicator');
+                const bar = document.getElementById('clean-onboard-bar');
+                if (ind) ind.textContent = `Step ${step} of ${totalSteps}`;
+                if (bar) bar.style.width = `${Math.round((step / totalSteps) * 100)}%`;
+                document.getElementById('btn-clean-back')?.classList.toggle('hidden', step === 1);
+                document.getElementById('btn-clean-next')?.classList.toggle('hidden', step === totalSteps);
+                document.getElementById('btn-clean-finish')?.classList.toggle('hidden', step !== totalSteps);
+            }
 
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="tt-entry-input-day" class="form-label">Day <span class="text-danger">*</span></label>
-                        <select id="tt-entry-input-day" class="form-input" required>
-                            <option value="">Select day</option>
-                            <option value="monday">Monday</option>
-                            <option value="tuesday">Tuesday</option>
-                            <option value="wednesday">Wednesday</option>
-                            <option value="thursday">Thursday</option>
-                            <option value="friday">Friday</option>
-                            <option value="saturday">Saturday</option>
-                            <option value="sunday">Sunday</option>
-                        </select>
-                        <div class="form-error hidden" id="error-tt-day">Please select a day.</div>
-                    </div>
-                    <div class="form-group">
-                        <label for="tt-entry-input-type" class="form-label">Type</label>
-                        <select id="tt-entry-input-type" class="form-input">
-                            <option value="lecture">Lecture</option>
-                            <option value="lab">Lab</option>
-                            <option value="practical">Practical</option>
-                            <option value="tutorial">Tutorial</option>
-                            <option value="exam">Exam</option>
-                            <option value="contest">Contest</option>
-                            <option value="yoga">Yoga</option>
-                            <option value="break">Break</option>
-                            <option value="lunch">Lunch</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                </div>
+            document.querySelectorAll('#clean-level-grid .option-card').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#clean-level-grid .option-card').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    chosenLevel = btn.dataset.levelVal || 'Intermediate';
+                });
+            });
 
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="tt-entry-input-start" class="form-label">Start Time <span class="text-danger">*</span></label>
-                        <input type="time" id="tt-entry-input-start" class="form-input" required>
-                        <div class="form-error hidden" id="error-tt-start">Please enter a start time.</div>
-                    </div>
-                    <div class="form-group">
-                        <label for="tt-entry-input-end" class="form-label">End Time <span class="text-danger">*</span></label>
-                        <input type="time" id="tt-entry-input-end" class="form-input" required>
-                        <div class="form-error hidden" id="error-tt-end">Please enter an end time.</div>
-                    </div>
-                </div>
-                <!-- Time validation error -->
-                <div class="alert alert-danger hidden mt-xs mb-sm" id="error-tt-time">
-                    End time must be later than start time.
-                </div>
+            function renderTempSubjects() {
+                const box = document.getElementById('clean-subject-chips');
+                if (!box) return;
+                box.innerHTML = tempSubjects.map((name, idx) => `
+                    <span class="subject-chip">
+                        ${escapeHtml(name)}
+                        <button type="button" data-rm-sub="${idx}" aria-label="Remove ${escapeHtml(name)}">&times;</button>
+                    </span>
+                `).join('');
+                box.querySelectorAll('[data-rm-sub]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        tempSubjects.splice(Number(btn.dataset.rmSub), 1);
+                        renderTempSubjects();
+                    });
+                });
+            }
 
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="tt-entry-input-classroom" class="form-label">Classroom / Location <span class="text-muted">(Optional)</span></label>
-                        <input type="text" id="tt-entry-input-classroom" class="form-input" placeholder="e.g. Classroom 8" maxlength="60">
-                    </div>
-                    <div class="form-group">
-                        <label for="tt-entry-input-subject" class="form-label">Subject <span class="text-muted">(Optional)</span></label>
-                        <select id="tt-entry-input-subject" class="form-input">
-                            <option value="">No subject mapped</option>
-                            <!-- Populated dynamically from appState.subjects -->
-                        </select>
-                    </div>
-                </div>
+            document.getElementById('btn-clean-add-subject')?.addEventListener('click', () => {
+                const inp = document.getElementById('clean-subject-input');
+                const val = inp ? inp.value.trim() : '';
+                if (!val) return;
+                if (!tempSubjects.includes(val)) tempSubjects.push(val);
+                inp.value = '';
+                inp.focus();
+                renderTempSubjects();
+            });
 
-                <div class="form-group mb-md">
-                    <label for="tt-entry-input-notes" class="form-label">Notes <span class="text-muted">(Optional)</span></label>
-                    <textarea id="tt-entry-input-notes" class="form-input" rows="2" placeholder="Any additional notes..."></textarea>
-                </div>
+            document.getElementById('btn-clean-back')?.addEventListener('click', () => {
+                if (step > 1) showCleanStep(step - 1);
+            });
+            document.getElementById('btn-clean-next')?.addEventListener('click', () => {
+                if (step < totalSteps) showCleanStep(step + 1);
+            });
 
-                <!-- Overlap warning -->
-                <div class="alert alert-warning hidden mt-xs mb-sm" id="warning-tt-overlap">
-                    <strong>Warning:</strong> This entry overlaps with another timetable entry on this day.
-                </div>
+            document.getElementById('btn-clean-finish')?.addEventListener('click', () => {
+                const now = new Date().toISOString();
+                appState.profile.name = (document.getElementById('clean-input-name')?.value || '').trim();
+                appState.profile.userType = 'Student';
+                appState.profile.studentOrWorker = 'Student';
+                appState.profile.learningLevel = chosenLevel;
+                appState.profile.onboardingCompleted = true;
+                applyLearningLevel(chosenLevel);
 
-                <div class="modal-footer">
-                    <button type="button" id="btn-tt-entry-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" id="btn-tt-entry-save" class="btn btn-primary">Save class</button>
-                </div>
-            </form>
-        </div>
-    </div>
+                tempSubjects.forEach(name => {
+                    appState.subjects.push({ id: generateId(), name, goalType: 'Study', active: true, createdAt: now, updatedAt: now });
+                });
 
-    <!-- Modal: Confirm Delete Timetable Entry -->
-    <div id="modal-tt-entry-delete" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-tt-delete-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading text-danger" id="modal-tt-delete-title">Delete entry?</h3>
-                <button type="button" id="btn-tt-delete-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p class="body-text text-secondary mb-md">
-                    Delete "<strong id="tt-delete-entry-title-text"></strong>" from the timetable? This will permanently remove it from this device.
-                </p>
-                <input type="hidden" id="tt-delete-entry-target-id" value="">
-                <div class="modal-footer">
-                    <button type="button" id="btn-tt-delete-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="button" id="btn-tt-delete-confirm" class="btn btn-danger">Delete entry</button>
-                </div>
-            </div>
-        </div>
-    </div>
+                const goalTitle = (document.getElementById('clean-goal-title')?.value || '').trim();
+                if (goalTitle) {
+                    appState.goals.push({
+                        id: generateId(), type: 'Study', title: goalTitle, target: '', deadline: null,
+                        priority: 'Medium', status: 'active', createdAt: now, updatedAt: now
+                    });
+                }
 
-    <!-- ====================================================================
-         PHASE 7 STUDY PLANNER MODAL
-         ==================================================================== -->
-    <div id="modal-planner-session-edit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-planner-edit-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-planner-edit-title">Edit Planned Session</h3>
-                <button type="button" id="btn-planner-edit-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-planner-session-edit" class="modal-body" novalidate>
-                <input type="hidden" id="planner-edit-input-id" value="">
-                <div class="form-group mb-md">
-                    <label for="planner-edit-input-subject" class="form-label">Subject <span class="text-danger">*</span></label>
-                    <select id="planner-edit-input-subject" class="form-input" required></select>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="planner-edit-input-chapter" class="form-label">Chapter</label>
-                    <select id="planner-edit-input-chapter" class="form-input"></select>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="planner-edit-input-start" class="form-label">Start Time <span class="text-danger">*</span></label>
-                        <input type="time" id="planner-edit-input-start" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="planner-edit-input-end" class="form-label">End Time <span class="text-danger">*</span></label>
-                        <input type="time" id="planner-edit-input-end" class="form-input" required>
-                    </div>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="planner-edit-input-reason" class="form-label">Scheduling Reason</label>
-                    <textarea id="planner-edit-input-reason" class="form-input" rows="2"></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-planner-edit-delete" class="btn btn-danger">Delete Session</button>
-                    <button type="button" id="btn-planner-edit-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Session</button>
-                </div>
-            </form>
-        </div>
-    </div>
+                const dailyHours = Number(document.getElementById('clean-daily-hours')?.value);
+                if (dailyHours > 0) appState.academicProfile.dailyStudyTargetHours = dailyHours;
 
-    <!-- ====================================================================
-         PHASE 6 & 7 SUBJECTS & CHAPTERS MODALS
-         ==================================================================== -->
-    <div id="modal-subject-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-subject-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-subject-title">Add Subject</h3>
-                <button type="button" id="btn-subject-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-subject" class="modal-body" novalidate>
-                <input type="hidden" id="subject-input-id" value="">
-                <div class="form-group mb-md">
-                    <label for="subject-input-name" class="form-label">Subject Name <span class="text-danger">*</span></label>
-                    <input type="text" id="subject-input-name" class="form-input" placeholder="e.g. Maths 1 - B" required>
-                    <div class="form-error hidden" id="error-subject-name">Subject name is required.</div>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="subject-input-category" class="form-label">Category</label>
-                        <select id="subject-input-category" class="form-input">
-                            <option value="Engineering">Engineering</option>
-                            <option value="Science">Science</option>
-                            <option value="Mathematics">Mathematics</option>
-                            <option value="Humanities">Humanities</option>
-                            <option value="General">General</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="subject-input-weak" class="form-label">Needs Extra Focus?</label>
-                        <select id="subject-input-weak" class="form-input">
-                            <option value="false">Standard Priority</option>
-                            <option value="true">Weak Subject (High Priority)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-subject-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Subject</button>
-                </div>
-            </form>
-        </div>
-    </div>
+                const ttTitle = (document.getElementById('clean-tt-title')?.value || '').trim();
+                const ttDay = document.getElementById('clean-tt-day')?.value || 'monday';
+                const ttStart = document.getElementById('clean-tt-start')?.value || '09:00';
+                const ttEnd = document.getElementById('clean-tt-end')?.value || '10:00';
+                if (ttTitle && ttStart < ttEnd) {
+                    appState.timetable.entries.push({
+                        id: generateId(), day: ttDay, startTime: ttStart, endTime: ttEnd,
+                        title: ttTitle, subjectId: null, type: 'lecture', classroom: '', notes: '',
+                        createdAt: now, updatedAt: now
+                    });
+                }
 
-    <!-- Modal: Chapter Form -->
-    <div id="modal-chapter-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-chapter-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-chapter-title">Add Chapter</h3>
-                <button type="button" id="btn-chapter-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-chapter" class="modal-body" novalidate>
-                <input type="hidden" id="chapter-input-id" value="">
-                <input type="hidden" id="chapter-input-subject-id" value="">
-                <div class="form-group mb-md">
-                    <label for="chapter-input-name" class="form-label">Chapter / Topic Title <span class="text-danger">*</span></label>
-                    <input type="text" id="chapter-input-name" class="form-input" placeholder="e.g. Differential Calculus" required>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="chapter-input-status" class="form-label">Status</label>
-                        <select id="chapter-input-status" class="form-input">
-                            <option value="not_started">Not Started</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="completed">Completed</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="chapter-input-revisions" class="form-label">Revision Count</label>
-                        <input type="number" id="chapter-input-revisions" class="form-input" min="0" value="0">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-chapter-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Chapter</button>
-                </div>
-            </form>
-        </div>
-    </div>
+                saveAppState();
+                checkOnboardingState();
+                renderAllUI();
+                syncDashXp();
+                showToast("Workspace ready!", "success");
+            });
 
-    <!-- Modal: Study Session Log -->
-    <div id="modal-session-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-session-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-session-title">Log Study Session</h3>
-                <button type="button" id="btn-session-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-study-session" class="modal-body" novalidate>
-                <input type="hidden" id="session-input-id" value="">
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="session-input-subject" class="form-label">Subject <span class="text-danger">*</span></label>
-                        <select id="session-input-subject" class="form-input" required></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="session-input-chapter" class="form-label">Chapter</label>
-                        <select id="session-input-chapter" class="form-input"></select>
-                    </div>
-                </div>
-                <div class="grid grid-3 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="session-input-date" class="form-label">Date <span class="text-danger">*</span></label>
-                        <input type="date" id="session-input-date" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="session-input-duration" class="form-label">Duration (Mins) <span class="text-danger">*</span></label>
-                        <input type="number" id="session-input-duration" class="form-input" min="5" max="600" value="60" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="session-input-questions" class="form-label">Questions Solved</label>
-                        <input type="number" id="session-input-questions" class="form-input" min="0" value="0">
-                    </div>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="session-input-notes" class="form-label">Notes &amp; Focus Keynotes</label>
-                    <textarea id="session-input-notes" class="form-input" rows="2" placeholder="Key concepts covered, mistakes made..."></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-session-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Session</button>
-                </div>
-            </form>
-        </div>
-    </div>
+            // Quick-add handlers for both empty welcome and active workspace
+            function bindQuickAdd(formId, titleId, catId, priId) {
+                document.getElementById(formId)?.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const titleIn = document.getElementById(titleId);
+                    const catIn = document.getElementById(catId);
+                    const priIn = document.getElementById(priId);
+                    if (titleIn && titleIn.value.trim()) {
+                        quickAddQuest(titleIn.value.trim(), priIn?.value || 'medium', catIn?.value || 'Study');
+                        titleIn.value = '';
+                        syncDashXp();
+                    }
+                });
+            }
+            bindQuickAdd('welcome-quick-add-form', 'welcome-quick-title', 'welcome-quick-category', 'welcome-quick-priority');
+            bindQuickAdd('dash-quick-add-form', 'dash-quick-add-title', 'dash-quick-add-category', 'dash-quick-add-priority');
 
-    <!-- Modal: Mock Test Log -->
-    <div id="modal-test-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-test-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-test-title">Log Mock Test</h3>
-                <button type="button" id="btn-test-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-mock-test" class="modal-body" novalidate>
-                <div class="form-group mb-md">
-                    <label for="test-input-title" class="form-label">Test Title <span class="text-danger">*</span></label>
-                    <input type="text" id="test-input-title" class="form-input" placeholder="e.g. Friday Contest / Calculus Quiz 1" required>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="test-input-subject" class="form-label">Subject</label>
-                        <select id="test-input-subject" class="form-input"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="test-input-date" class="form-label">Date</label>
-                        <input type="date" id="test-input-date" class="form-input">
-                    </div>
-                </div>
-                <div class="grid grid-3 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="test-input-total" class="form-label">Total Questions</label>
-                        <input type="number" id="test-input-total" class="form-input" min="1" value="30">
-                    </div>
-                    <div class="form-group">
-                        <label for="test-input-correct" class="form-label">Correct Answers</label>
-                        <input type="number" id="test-input-correct" class="form-input" min="0" value="24">
-                    </div>
-                    <div class="form-group">
-                        <label for="test-input-duration" class="form-label">Duration (Mins)</label>
-                        <input type="number" id="test-input-duration" class="form-input" min="1" value="60">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-test-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Mock Test</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ====================================================================
-         PHASE 8 HEALTH & HABITS MODALS
-         ==================================================================== -->
-    <div id="modal-habit-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-habit-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-habit-title">Add Habit</h3>
-                <button type="button" id="btn-habit-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-habit" class="modal-body" novalidate>
-                <input type="hidden" id="habit-input-id" value="">
-                <div class="form-group mb-md">
-                    <label for="habit-input-title" class="form-label">Habit Title <span class="text-danger">*</span></label>
-                    <input type="text" id="habit-input-title" class="form-input" placeholder="e.g. Read 20 mins, Morning stretch" required>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="habit-input-target" class="form-label">Target Days per Week</label>
-                    <select id="habit-input-target" class="form-input">
-                        <option value="7">Every day (7 days)</option>
-                        <option value="6">6 days / week</option>
-                        <option value="5" selected>5 days / week (Weekdays)</option>
-                        <option value="3">3 days / week</option>
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-habit-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Habit</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Sleep Log Form -->
-    <div id="modal-sleep-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sleep-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-sleep-title">Log Sleep</h3>
-                <button type="button" id="btn-sleep-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-sleep" class="modal-body" novalidate>
-                <div class="form-group mb-md">
-                    <label for="sleep-input-date" class="form-label">Date (Morning of)</label>
-                    <input type="date" id="sleep-input-date" class="form-input" required>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="sleep-input-bed" class="form-label">Bedtime</label>
-                        <input type="time" id="sleep-input-bed" class="form-input" value="23:30" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="sleep-input-wake" class="form-label">Wake Time</label>
-                        <input type="time" id="sleep-input-wake" class="form-input" value="07:15" required>
-                    </div>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="sleep-input-notes" class="form-label">Notes <span class="text-muted">(Optional)</span></label>
-                    <input type="text" id="sleep-input-notes" class="form-input" placeholder="e.g. Woke up refreshed, slight interruption">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-sleep-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Sleep Log</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Exercise Log Form -->
-    <div id="modal-exercise-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-exercise-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-exercise-title">Log Exercise</h3>
-                <button type="button" id="btn-exercise-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-exercise" class="modal-body" novalidate>
-                <div class="form-group mb-md">
-                    <label for="exercise-input-activity" class="form-label">Activity Type <span class="text-danger">*</span></label>
-                    <input type="text" id="exercise-input-activity" class="form-input" placeholder="e.g. Jogging, Strength training, Yoga" required>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="exercise-input-duration" class="form-label">Duration (Mins) <span class="text-danger">*</span></label>
-                        <input type="number" id="exercise-input-duration" class="form-input" min="5" max="360" value="30" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="exercise-input-intensity" class="form-label">Intensity</label>
-                        <select id="exercise-input-intensity" class="form-input">
-                            <option value="light">Light</option>
-                            <option value="moderate" selected>Moderate</option>
-                            <option value="vigorous">Vigorous</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-exercise-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Exercise</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Mood Check-in Form -->
-    <div id="modal-mood-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-mood-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-mood-title">Mood &amp; Energy Check-in</h3>
-                <button type="button" id="btn-mood-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-mood" class="modal-body" novalidate>
-                <div class="form-group mb-md">
-                    <label for="mood-input-label" class="form-label">Focus &amp; Mental State</label>
-                    <select id="mood-input-label" class="form-input">
-                        <option value="Calm">Calm &amp; Clear</option>
-                        <option value="Focused" selected>High Focus</option>
-                        <option value="Neutral">Neutral / Steady</option>
-                        <option value="Tired">Tired / Low Energy</option>
-                        <option value="Stressed">Stressed / Overwhelmed</option>
-                    </select>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="mood-input-energy" class="form-label">Energy Level (1 to 5)</label>
-                    <select id="mood-input-energy" class="form-input">
-                        <option value="1">1 - Very Low</option>
-                        <option value="2">2 - Low</option>
-                        <option value="3" selected>3 - Moderate</option>
-                        <option value="4">4 - High</option>
-                        <option value="5">5 - Peak Energy</option>
-                    </select>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="mood-input-notes" class="form-label">Observation Notes <span class="text-muted">(Optional)</span></label>
-                    <input type="text" id="mood-input-notes" class="form-input" placeholder="e.g. Good morning flow, afternoon dip">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-mood-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Check-in</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ====================================================================
-         PHASE 10 REMINDERS MODAL
-         ==================================================================== -->
-    <div id="modal-reminder-form" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-reminder-title">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="modal-reminder-title">Add Reminder</h3>
-                <button type="button" id="btn-reminder-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <form id="form-reminder" class="modal-body" novalidate>
-                <input type="hidden" id="reminder-input-id" value="">
-                <div class="form-group mb-md">
-                    <label for="reminder-input-title" class="form-label">Reminder Title <span class="text-danger">*</span></label>
-                    <input type="text" id="reminder-input-title" class="form-input" placeholder="e.g. Review Calculus notes, Hydrate" required>
-                    <div class="form-error hidden" id="error-reminder-title">Title is required.</div>
-                </div>
-                <div class="grid grid-2 gap-md mb-md">
-                    <div class="form-group">
-                        <label for="reminder-input-category" class="form-label">Category</label>
-                        <select id="reminder-input-category" class="form-input">
-                            <option value="study" selected>Study</option>
-                            <option value="work">Work</option>
-                            <option value="water">Water</option>
-                            <option value="sleep">Sleep</option>
-                            <option value="exercise">Exercise</option>
-                            <option value="meals">Meals</option>
-                            <option value="personal">Personal</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="reminder-input-datetime" class="form-label">Date &amp; Time <span class="text-danger">*</span></label>
-                        <input type="datetime-local" id="reminder-input-datetime" class="form-input" required>
-                        <div class="form-error hidden" id="error-reminder-datetime">Valid date and time are required.</div>
-                    </div>
-                </div>
-                <div class="form-group mb-md">
-                    <label for="reminder-input-linked-task" class="form-label">Link to Task <span class="text-muted">(Optional)</span></label>
-                    <select id="reminder-input-linked-task" class="form-input">
-                        <option value="">No linked task</option>
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-reminder-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Reminder</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Reminder Alert Popup (Fires when reminder due) -->
-    <div id="modal-reminder-alert" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reminder-alert-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading" id="reminder-alert-title">Reminder Alert</h3>
-                <button type="button" id="btn-reminder-alert-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="card-caption" id="reminder-alert-category">Study</div>
-                <h4 class="heading-subheading mt-xs mb-sm" id="reminder-alert-text">Time for planned study</h4>
-                <p class="text-secondary text-small mb-md" id="reminder-alert-detail">Take action now to maintain your daily execution momentum.</p>
-                <input type="hidden" id="reminder-alert-target-id" value="">
-                <div class="modal-footer">
-                    <button type="button" id="btn-reminder-alert-snooze" class="btn btn-secondary">Snooze 15m</button>
-                    <button type="button" id="btn-reminder-alert-done" class="btn btn-primary">Mark Handled</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal: Confirm Clear Data -->
-    <div id="modal-clear-data" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-clear-data-title">
-        <div class="modal-card modal-card-sm">
-            <div class="modal-header">
-                <h3 class="heading-heading text-danger" id="modal-clear-data-title">Permanently Clear State?</h3>
-                <button type="button" id="btn-clear-data-close" class="btn-close" aria-label="Close modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p class="body-text text-secondary mb-md">
-                    This action will permanently wipe all local Momentum AI records (tasks, goals, timetable, study plans, habits, and logs) from this browser.
-                </p>
-                <div class="form-group mb-md">
-                    <label for="input-clear-confirm" class="form-label text-small">Type <strong>DELETE</strong> to confirm:</label>
-                    <input type="text" id="input-clear-confirm" class="form-input" placeholder="DELETE">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btn-clear-data-cancel" class="btn btn-secondary">Cancel</button>
-                    <button type="button" id="btn-clear-data-confirm" class="btn btn-danger" disabled>Clear All Data</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Core Script -->
-    <script src="script.js"></script>
+            function syncDashXp() {
+                if (typeof computeProgression !== 'function') return;
+                const prog = computeProgression(appState);
+                const xpEl = document.getElementById('dash-stat-xp');
+                const rankEl = document.getElementById('dash-stat-rank');
+                if (xpEl) xpEl.textContent = `${prog.xp} XP`;
+                if (rankEl) rankEl.textContent = prog.xp > 0 ? `Level ${prog.level}` : 'Earned from activity';
+            }
+            syncDashXp();
+        });
+    </script>
 </body>
 </html>
