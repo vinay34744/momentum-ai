@@ -1,5 +1,6 @@
 # Momentum AI
 
+<<<<<<< HEAD
 > **Execution Over Intention.**  
 > A student-friendly, gamified learning and productivity platform designed to help students plan, focus, learn, and make consistent progress.
 
@@ -16,10 +17,18 @@ From managing daily tasks and study sessions to organizing timetables, tracking 
 - **Beginner-friendly:** An age-adaptive interface designed to make navigation easy for younger students.
 - **Execution-focused:** Encourages consistent action rather than relying on motivation alone.
 - **Offline-capable:** Core application features remain accessible without an internet connection after the required assets are cached.
+=======
+> **Tagline:** Execution Over Intention — A Calm, Simple, Local-First Student Companion.
+
+Momentum AI is a multi-page, offline-capable Progressive Web App (PWA) designed to be simple enough for a 10-year-old student on day one while offering structured timetable management, study planning, focus sessions, mock tests, and honest progress analytics for high school, college, and competitive exam students.
+
+Every new student starts with a **100% clean, empty workspace** — no preloaded classes, no fake study history, no artificial XP, and no pre-earned badges. All data stays strictly local in your browser (`localStorage['momentumAI']`, Schema v1.2.0) with zero servers, zero ads, zero public leaderboards, and zero external tracking.
+>>>>>>> 74589aa (License and Readme file update)
 
 ---
 
 ## Project Architecture
+<<<<<<< HEAD
 
 Momentum AI follows a modular, multi-page architecture (V2), with shared styles, reusable JavaScript modules, and centralized application state management.
 
@@ -37,10 +46,28 @@ momentum-ai/
 ├── reminders.html      # Reminders, Notifications & Snooze
 ├── profile.html        # Student Profile, Learning Level & Safety Settings
 ├── settings.html       # Themes, Data Management & Application Settings
+=======
+
+```text
+momentum-ai/
+├── index.html          # Clean Welcome, Skippable 5-Step Onboarding & Today Dashboard
+├── quests.html         # My Quests (Quick-Add, Filters, Search, 1-Click Complete + Real XP & Undo)
+├── focus.html          # Focus Arena (15/25/45/60m Timer, Quest Linking, Study Time Logging)
+├── timetable.html      # My Classes (Weekly Timetable, Study Planner, Subjects & Chapters, Sessions, Mock Tests, Print & .ics Export)
+├── recovery.html       # Recovery Hub (Zero-Guilt Capacity Recalculation & Rebalancing)
+├── coach.html          # Study Help & AI Coach (Age-Adaptive "Explain This To Me" + Deterministic Pattern Rules)
+├── wellness.html       # Wellness & Habits (Local-Timezone Habit Streaks, Sleep, Water, Exercise, Mood)
+├── progress.html       # My Progress (Daily Progress Score, Canvas Charts, Accountability Breakdown)
+├── achievements.html   # Badges & XP (0 XP Clean Start, Real Activity Levels, Weekly Goal, 9 Private Badges)
+├── reminders.html      # Reminders (Local-Time Deduplicated Alerts, Snooze, Browser Notifications)
+├── profile.html        # My Profile & Safety (Learning Level, Guardian Safe Mode, Study Goals, Reset All Data)
+├── settings.html       # Settings (Themes, Study Targets, JSON/ICS Backup & Restore, Fresh Start Reset, Data Summary)
+>>>>>>> 74589aa (License and Readme file update)
 ├── privacy.html        # Privacy Policy & Child Safety Statement
 ├── terms.html          # Terms of Service & Wellness Disclaimer
 │
 ├── css/
+<<<<<<< HEAD
 │   ├── style.css       # Design Tokens, Themes & Global Styles
 │   ├── components.css  # Reusable UI Components
 │   ├── dashboard.css   # Dashboard & Feature-Specific Layouts
@@ -61,12 +88,31 @@ momentum-ai/
 ├── manifest.json       # PWA Configuration
 ├── service-worker.js   # Offline Caching & Service Worker Management
 └── test-suite.js       # Automated Verification Tests
+=======
+│   ├── style.css       # Design tokens, Warm Light (default) / Calm Dark / System / High-Contrast themes
+│   ├── components.css  # Clean cards, buttons, modals, toast notifications, forms, tables, tabs
+│   ├── dashboard.css   # Welcome screen, skippable onboarding, dashboard, focus, and study layouts
+│   └── responsive.css  # Responsive breakpoints (320px–1440px+), mobile bottom nav, print stylesheet
+├── js/
+│   ├── script.js       # Core State Engine (Schema v1.2.0), migrations, validation, local dates, toasts, progression, reset
+│   ├── navigation.js   # Shared Header, Sidebar & Mobile Bottom Nav (crisp SVG icons), Global Search, Achievements & Profile
+│   ├── focus.js        # Focus Session Execution timer & XP integration
+│   └── recovery.js     # Zero-guilt Recovery Intelligence workflow
+├── assets/
+│   ├── icon-192.png
+│   └── icon-512.png
+├── manifest.json       # PWA Web App Manifest
+├── service-worker.js   # Versioned SW v3.1.0 (network-first HTML, stale-while-revalidate assets, offline fallback)
+├── test-suite.js       # Automated Node.js test suite (59 tests)
+└── LICENSE             # MIT License
+>>>>>>> 74589aa (License and Readme file update)
 ```
 
 ---
 
 ## Key Features
 
+<<<<<<< HEAD
 ### 1. Age-Adaptive Learning Experience
 
 An interface designed to accommodate different learning needs and experience levels.
@@ -163,6 +209,15 @@ Students remain in control of their application data.
 - Export study plans as Markdown.
 - Print weekly timetables.
 - Inspect application state through advanced settings.
+=======
+- **Clean First-Time Start**: Brand-new users start with `0` tasks, `0` classes, `0` subjects, `0` XP, `Level 1`, and `0` earned badges. Refreshing never restores demo data.
+- **Calm, Student-Friendly Design**: Warm-white backgrounds (`#faf9f6`), crisp white cards, restrained blue/teal/green accents, clean vector SVG icons, and 4 centralized themes (**Warm Light**, **Calm Dark**, **System**, **High Contrast**).
+- **Skippable 5-Step Onboarding**: Enter your name (optional), pick a learning level (**Beginner**, **Intermediate**, **Advanced**), add your own subjects, set a study goal, and optionally add a first class — or skip straight to the empty workspace.
+- **Real Activity Progress & Badges**: XP, levels, streaks, and all 9 achievement badges are earned strictly from real completed quests, study sessions, chapters, revisions, and habits.
+- **Age-Adaptive Study Help**: Local, child-safe "Explain This To Me" study guide tailored to Beginner, Intermediate, or Advanced levels, paired with deterministic rule-based schedule and pattern insights.
+- **Portability & Complete Reset**: Export/restore JSON backups, export weekly timetables as `.ics` calendar files, export study plans as Markdown, print weekly timetables, or use **Reset All Data** in Profile/Settings (with optional timetable & subject clearing).
+- **Privacy & Child Safety**: Minimal personal information (optional display name only), Guardian Safe Mode, zero external API calls, and 100% local browser persistence.
+>>>>>>> 74589aa (License and Readme file update)
 
 ---
 
@@ -236,6 +291,8 @@ No `npm install`, dependency installation, or build process is required.
 
 ---
 
+---
+
 ## Running Automated Tests
 
 Momentum AI includes a Node.js-based automated verification suite.
@@ -246,6 +303,7 @@ Run the following command from the project root:
 node test-suite.js
 ```
 
+<<<<<<< HEAD
 The test suite checks application functionality and helps identify potential regressions during development.
 
 ---
@@ -274,3 +332,12 @@ Its goal is not to create another complicated productivity dashboard, but to pro
 **Project:** Momentum AI
 
 **Tagline:** Execution Over Intention.
+=======
+Covers schema v1.2.0 compatibility, migrations, XSS escaping, local-timezone habit streaks, reminder deduplication, XP/badge progression, multi-page integrity, Service Worker v3.1.0 caching, and end-to-end fresh-start/reset persistence (59 tests).
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+>>>>>>> 74589aa (License and Readme file update)
