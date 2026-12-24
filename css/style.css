@@ -47,7 +47,7 @@
     --radius-pill: 9999px;
 
     --header-height: 60px;
-    --sidebar-width: 244px;
+    --sidebar-width: 250px;
     --bottom-nav-height: 64px;
     --content-max-width: 1080px;
 
@@ -62,8 +62,8 @@
     --bg-elevated: #f5f4f0;
     --bg-interactive: #eceae4;
     --bg-input: #ffffff;
-    --bg-header: rgba(250, 249, 246, 0.92);
-    --bg-sidebar: #f5f4f0;
+    --bg-header: rgba(255, 255, 255, 0.85);
+    --bg-sidebar: #f7f6f3;
 
     --border-subtle: #e7e5df;
     --border-default: #dcd9d0;
@@ -253,6 +253,8 @@ a { color: var(--accent-blue); text-decoration: none; transition: color var(--tr
 a:hover { color: var(--accent-blue-hover); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: none; }
+:focus { outline: none; }
+:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 :focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 .sr-only {

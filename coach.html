@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Study Help & AI Coach — Age-adaptive topic explanations, practice questions, and pattern insights.">
+    <meta name="description" content="Study Help & AI Coach — Chat with Momentum AI to understand concepts, quiz yourself, and review study patterns.">
     <title>Study Help &amp; AI Coach — Momentum AI</title>
 
     <link rel="manifest" href="manifest.json">
@@ -27,58 +27,74 @@
 
             <main id="main-content" class="app-main">
                 <section id="view-aicoach" class="view-panel active" aria-label="Study Help and AI Coach">
-                    <div class="panel-header section-spacing">
-                        <div>
-                            <h1 class="heading-display">Study Help &amp; AI Coach</h1>
-                            <p class="text-secondary body-text mt-xs">Understand tough topics at your level, create practice questions, and spot schedule patterns.</p>
-                        </div>
-                        <button type="button" id="btn-refresh-aicoach" class="btn btn-secondary btn-sm">Re-evaluate Patterns</button>
-                    </div>
 
-                    <!-- Explain This To Me -->
-                    <section class="card section-spacing explain-card" aria-labelledby="explain-title">
-                        <span class="card-caption">Explain This To Me • Adapts to Your Learning Level</span>
-                        <h2 class="heading-subheading mt-xs" id="explain-title">What topic would you like to understand?</h2>
-                        <p class="text-secondary text-small mb-md">Type any subject or concept to get a step-by-step breakdown, example, 3 self-check questions, and a mini revision schedule. Runs 100% locally &amp; child-safe.</p>
-                        <form id="explain-topic-form" class="explain-topic-form">
-                            <label for="explain-topic-input" class="sr-only">Topic or concept</label>
-                            <input id="explain-topic-input" class="form-input" type="text" maxlength="160" placeholder="e.g. Photosynthesis, Fractions, Binary Search, Newton's Laws">
-                            <button class="btn btn-primary" type="submit">Explain This To Me</button>
-                        </form>
-                        <div class="btn-group mt-sm">
-                            <button type="button" class="btn btn-secondary btn-sm quick-topic-btn" data-topic="Fractions and equivalent ratios">Try: Fractions</button>
-                            <button type="button" class="btn btn-secondary btn-sm quick-topic-btn" data-topic="Photosynthesis in plants">Try: Photosynthesis</button>
-                            <button type="button" class="btn btn-secondary btn-sm quick-topic-btn" data-topic="Binary Search Algorithm">Try: Binary Search</button>
-                        </div>
-                        <div id="explain-topic-answer" class="explain-topic-answer hidden" role="status" aria-live="polite"></div>
-                    </section>
-
-                    <!-- Rule-Based AI Coach Engine -->
-                    <section class="card section-spacing" id="aicoach-status-card">
-                        <div class="flex-header">
-                            <div>
-                                <span class="card-caption">Deterministic Pattern Engine</span>
-                                <h2 class="heading-subheading mt-xs" id="aicoach-data-sufficiency-title">Evaluating activity logs...</h2>
-                                <p class="text-secondary text-small mt-xs" id="aicoach-data-sufficiency-desc">Evaluates your stored local records with zero external tracking.</p>
+                    <!-- Modern ChatGPT/Claude-Inspired Study Coach Workspace -->
+                    <section class="chat-shell section-spacing" aria-label="AI Study Coach Chat">
+                        <header class="chat-header">
+                            <div class="chat-header-title-group">
+                                <h1 class="heading-heading">Study Help / AI Coach</h1>
+                                <span class="chat-online-badge" role="status">
+                                    <span class="chat-online-dot" aria-hidden="true"></span>
+                                    <span id="coach-status-text">Ready to help</span>
+                                </span>
                             </div>
-                            <span class="nav-tag" id="aicoach-rules-triggered-badge">0 active</span>
+
+                            <div class="chat-header-controls">
+                                <div class="chat-mode-group" role="group" aria-label="Study Mode">
+                                    <button type="button" class="coach-mode-pill active" data-mode="Explain Simply" aria-pressed="true">Explain Simply</button>
+                                    <button type="button" class="coach-mode-pill" data-mode="Quiz Me" aria-pressed="false">Quiz Me</button>
+                                    <button type="button" class="coach-mode-pill" data-mode="Step-by-Step" aria-pressed="false">Step-by-Step</button>
+                                </div>
+                                <button type="button" id="btn-coach-clear" class="btn btn-secondary btn-sm">Clear Chat</button>
+                            </div>
+                        </header>
+
+                        <div id="coach-chat-feed" class="chat-feed" aria-live="polite"></div>
+
+                        <form id="coach-chat-form" class="chat-composer">
+                            <label for="coach-chat-input" class="sr-only">Ask your AI Study Coach a question</label>
+                            <textarea
+                                id="coach-chat-input"
+                                class="chat-textarea"
+                                rows="1"
+                                maxlength="3000"
+                                placeholder="Ask anything about your subjects, homework, or exam prep... (Enter to send, Shift+Enter for new line)"
+                            ></textarea>
+                            <button type="submit" id="btn-coach-send" class="btn btn-primary chat-send-btn" aria-label="Send message">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                <span>Send</span>
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- Deterministic Pattern Insights (Existing Local Rule Engine Preserved) -->
+                    <details class="card section-spacing" id="aicoach-status-card">
+                        <summary class="flex-header" style="cursor:pointer;list-style:none;">
+                            <div>
+                                <span class="card-caption">Study Pattern Insights (Local)</span>
+                                <h2 class="heading-subheading mt-xs" id="aicoach-data-sufficiency-title">Evaluating activity logs...</h2>
+                                <p class="text-secondary text-xs mt-xs" id="aicoach-data-sufficiency-desc">Checks your local tasks, timetable, and habits for overload or conflicts.</p>
+                            </div>
+                            <div class="btn-group">
+                                <span class="nav-tag" id="aicoach-rules-triggered-badge">0 active</span>
+                                <button type="button" id="btn-refresh-aicoach" class="btn btn-secondary btn-sm">Refresh</button>
+                            </div>
+                        </summary>
+                        <div class="mt-md pt-md" style="border-top:1px solid var(--border-subtle);">
+                            <div class="mb-md">
+                                <h3 class="heading-subheading text-small mb-xs">Schedule Conflicts &amp; Overloads</h3>
+                                <div id="aicoach-conflicts-container"></div>
+                            </div>
+                            <div class="mb-md">
+                                <h3 class="heading-subheading text-small mb-xs">Observed Patterns</h3>
+                                <div id="aicoach-patterns-container" class="grid grid-2 gap-sm"></div>
+                            </div>
+                            <div>
+                                <h3 class="heading-subheading text-small mb-xs">Suggested Adjustments</h3>
+                                <div id="aicoach-adjustments-container"></div>
+                            </div>
                         </div>
-                    </section>
-
-                    <section class="card section-spacing" id="aicoach-conflicts-section">
-                        <h2 class="heading-subheading mb-sm">Schedule Conflicts &amp; Overloads</h2>
-                        <div id="aicoach-conflicts-container"></div>
-                    </section>
-
-                    <section class="card section-spacing" id="aicoach-patterns-section">
-                        <h2 class="heading-subheading mb-sm">Observed Study &amp; Execution Patterns</h2>
-                        <div id="aicoach-patterns-container" class="grid grid-2 gap-md"></div>
-                    </section>
-
-                    <section class="card" id="aicoach-adjustments-section">
-                        <h2 class="heading-subheading mb-sm">Helpful Next Adjustments</h2>
-                        <div id="aicoach-adjustments-container"></div>
-                    </section>
+                    </details>
                 </section>
             </main>
         </div>
@@ -94,19 +110,6 @@
 
     <script src="js/script.js"></script>
     <script src="js/navigation.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.quick-topic-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const input = document.getElementById('explain-topic-input');
-                    const form = document.getElementById('explain-topic-form');
-                    if (input && form) {
-                        input.value = btn.dataset.topic || '';
-                        form.dispatchEvent(new Event('submit', { cancelable: true }));
-                    }
-                });
-            });
-        });
-    </script>
+    <script src="js/coach.js"></script>
 </body>
 </html>

@@ -1,53 +1,61 @@
 /* ==========================================================================
    Momentum AI — Responsive Breakpoints & Print Stylesheet
-   Breakpoints: 1440+, 1024-1439, 768-1023, 480-767, 320-479
+   Breakpoints: 1440+, 1024-1439, 768-1023 (960px drawer), 480-767 (640px stack), 320-479
    ========================================================================== */
 
 /* Laptop: 1024px – 1439px */
 @media (max-width: 1439px) {
-    :root { --sidebar-width: 224px; }
-    .app-main { padding: var(--space-6); }
+    .app-main { padding: 28px; }
 }
 
-/* Tablet: 768px – 1023px */
-@media (max-width: 1023px) {
-    .app-body { grid-template-columns: minmax(0, 1fr); }
-    .mobile-menu-toggle { display: inline-flex; }
+/* Tablet & Small Desktop: <= 960px (Sidebar becomes slide-out drawer) */
+@media (max-width: 960px), (max-width: 1023px) {
+    body.has-sidebar .app-header,
+    body.has-sidebar .app-body-wrapper,
+    body.has-sidebar .app-footer {
+        margin-left: 0;
+    }
+
+    body.has-sidebar .header-brand-mobile {
+        display: flex;
+    }
+
+    .mobile-menu-toggle {
+        display: inline-flex;
+    }
 
     .app-nav {
-        position: fixed;
-        top: var(--header-height);
-        left: 0;
-        bottom: 0;
-        width: min(280px, 84vw);
-        z-index: 200;
         transform: translateX(-105%);
         transition: transform var(--transition-base);
         box-shadow: var(--shadow-lg);
-        height: calc(100dvh - var(--header-height));
+        z-index: 220;
     }
-    .app-nav.nav-open { transform: translateX(0); }
+
+    .app-nav.nav-open {
+        transform: translateX(0);
+    }
 
     .nav-backdrop {
         position: fixed;
-        inset: var(--header-height) 0 0 0;
-        background: rgba(24, 24, 27, 0.35);
-        z-index: 190;
+        inset: 0;
+        background: rgba(24, 24, 27, 0.4);
+        backdrop-filter: blur(2px);
+        z-index: 210;
     }
 
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid-3, .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3, .badge-grid, .quick-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tt-week-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Mobile: 480px – 767px */
+/* Mobile: <= 767px & <= 640px */
 @media (max-width: 767px) {
     :root { --header-height: 56px; }
     .header-container { padding: 0 var(--space-3); gap: var(--space-2); }
     .header-search-wrap, .brand-tagline { display: none; }
 
     .app-main {
-        padding: var(--space-4) var(--space-3) calc(var(--bottom-nav-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+        padding: var(--space-5) var(--space-4) calc(var(--bottom-nav-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
     }
     .app-footer {
         padding-bottom: calc(var(--bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom, 0px));
@@ -57,7 +65,6 @@
     .grid-2, .grid-3, .grid-4, .option-grid, .option-grid.grid-3, .habits-grid, .badge-grid {
         grid-template-columns: minmax(0, 1fr);
     }
-    .quick-add-bar { grid-template-columns: minmax(0, 1fr); }
     .tt-week-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .task-item { flex-direction: column; align-items: flex-start; }
     .task-item-actions { width: 100%; }
@@ -70,9 +77,31 @@
     .modal-card { border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 90dvh; }
 }
 
+@media (max-width: 640px) {
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .quick-add-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .quick-add-field.quick-add-field-grow,
+    .quick-add-field.quick-add-field-select {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .quick-add-bar .btn {
+        width: 100%;
+    }
+}
+
 /* Small Mobile: 320px – 479px */
 @media (max-width: 479px) {
-    .level-select-pill { display: none; }
+    .level-select-pill, .header-control-label, .header-control-icon { display: none; }
     .card { padding: var(--space-4); }
     .tt-week-summary { grid-template-columns: 1fr; }
     .focus-timer-ring { width: 180px; height: 180px; }
@@ -82,6 +111,11 @@
 /* Print Stylesheet */
 @media print {
     body { background: #fff !important; color: #000 !important; }
+    body.has-sidebar .app-header,
+    body.has-sidebar .app-body-wrapper,
+    body.has-sidebar .app-footer {
+        margin-left: 0 !important;
+    }
     .app-header, .app-nav, .mobile-bottom-nav, .app-footer, .toast-container, .modal-backdrop, .btn, .study-subnav, .no-print {
         display: none !important;
     }

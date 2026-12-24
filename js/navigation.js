@@ -19,7 +19,9 @@ const SVG_ICONS = {
     user: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>',
     settings: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>',
     search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
-    menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    gauge: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+    sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
 };
 
 const NAV_ITEMS = [
@@ -118,6 +120,13 @@ function initGlobalSearch() {
 
     input.addEventListener('input', runSearch);
     input.addEventListener('focus', runSearch);
+    document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            input.focus();
+            input.select();
+        }
+    });
     document.addEventListener('click', e => {
         if (!input.contains(e.target) && !resultsBox.contains(e.target)) {
             resultsBox.classList.add('hidden');
@@ -140,7 +149,7 @@ function initSharedNavigation() {
                 <div class="header-container">
                     <div class="brand">
                         <button type="button" id="btn-mobile-menu" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">${SVG_ICONS.menu}</button>
-                        <a href="index.html" class="brand-title-link" id="brand-link">
+                        <a href="index.html" class="brand-title-link header-brand-mobile" id="brand-link">
                             <span class="brand-logo-mark" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5l8 7 8-7v14"/></svg>
                             </span>
@@ -155,24 +164,31 @@ function initSharedNavigation() {
                         <span class="header-search-icon" aria-hidden="true">${SVG_ICONS.search}</span>
                         <label for="global-search-input" class="sr-only">Search tasks, classes, and subjects</label>
                         <input id="global-search-input" class="header-search-input" type="search" placeholder="Search tasks, classes, subjects..." autocomplete="off">
+                        <kbd class="header-search-kbd" aria-hidden="true">⌘K</kbd>
                         <div id="global-search-results" class="header-search-results hidden" role="listbox"></div>
                     </div>
 
                     <div class="header-actions">
-                        <label for="header-level-select" class="sr-only">Select Learning Level</label>
-                        <select id="header-level-select" class="level-select-pill" aria-label="Learning Level">
-                            <option value="Beginner" ${currentLevel === 'Beginner' ? 'selected' : ''}>Beginner</option>
-                            <option value="Intermediate" ${currentLevel === 'Intermediate' ? 'selected' : ''}>Intermediate</option>
-                            <option value="Advanced" ${currentLevel === 'Advanced' ? 'selected' : ''}>Advanced</option>
-                        </select>
+                        <div class="header-control-group" title="Choose your interface and study difficulty level">
+                            <span class="header-control-icon" aria-hidden="true">${SVG_ICONS.gauge}</span>
+                            <label for="header-level-select" class="header-control-label">Level</label>
+                            <select id="header-level-select" class="level-select-pill" aria-label="Difficulty and Learning Level">
+                                <option value="Beginner" ${currentLevel === 'Beginner' ? 'selected' : ''}>Beginner</option>
+                                <option value="Intermediate" ${currentLevel === 'Intermediate' ? 'selected' : ''}>Intermediate</option>
+                                <option value="Advanced" ${currentLevel === 'Advanced' ? 'selected' : ''}>Advanced</option>
+                            </select>
+                        </div>
 
-                        <label for="theme-select" class="sr-only">Select Theme</label>
-                        <select id="theme-select" class="theme-dropdown" aria-label="Select Theme">
-                            <option value="light" ${currentTheme === 'light' ? 'selected' : ''}>Light</option>
-                            <option value="dark" ${currentTheme === 'dark' ? 'selected' : ''}>Dark</option>
-                            <option value="system" ${currentTheme === 'system' ? 'selected' : ''}>System</option>
-                            <option value="high-contrast" ${currentTheme === 'high-contrast' ? 'selected' : ''}>High Contrast</option>
-                        </select>
+                        <div class="header-control-group" title="Choose application color theme">
+                            <span class="header-control-icon" aria-hidden="true">${SVG_ICONS.sun}</span>
+                            <label for="theme-select" class="header-control-label">Theme</label>
+                            <select id="theme-select" class="theme-dropdown" aria-label="Color Theme">
+                                <option value="light" ${currentTheme === 'light' ? 'selected' : ''}>Light</option>
+                                <option value="dark" ${currentTheme === 'dark' ? 'selected' : ''}>Dark</option>
+                                <option value="system" ${currentTheme === 'system' ? 'selected' : ''}>System</option>
+                                <option value="high-contrast" ${currentTheme === 'high-contrast' ? 'selected' : ''}>High Contrast</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -180,8 +196,10 @@ function initSharedNavigation() {
     }
 
     if (sidebarSlot) {
-        const groups = ['Daily', 'Study', 'Progress', 'Routines', 'Account'];
-        const navHtml = groups.map(groupName => {
+        const topGroups = ['Daily', 'Study', 'Progress', 'Routines'];
+        const bottomGroups = ['Account'];
+
+        const renderGroupList = (groupNames) => groupNames.map(groupName => {
             const items = NAV_ITEMS.filter(i => i.group === groupName);
             return `
                 <div>
@@ -205,9 +223,28 @@ function initSharedNavigation() {
         sidebarSlot.innerHTML = `
             <div id="nav-drawer-backdrop" class="nav-backdrop hidden" aria-hidden="true"></div>
             <nav id="app-nav-drawer" class="app-nav" aria-label="Main Navigation">
-                ${navHtml}
+                <div class="sidebar-top-section">
+                    <a href="index.html" class="brand-title-link sidebar-brand-header">
+                        <span class="brand-logo-mark" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5l8 7 8-7v14"/></svg>
+                        </span>
+                        <span class="brand-text-group">
+                            <span class="brand-title">Momentum AI</span>
+                            <span class="brand-tagline">Student Companion</span>
+                        </span>
+                    </a>
+                    ${renderGroupList(topGroups)}
+                </div>
+                <div class="sidebar-bottom-section">
+                    ${renderGroupList(bottomGroups)}
+                </div>
             </nav>
         `;
+
+        // Enable fixed sidebar layout on pages where sidebar is present
+        if (!document.getElementById('view-landing')) {
+            document.body.classList.add('has-sidebar');
+        }
     }
 
     if (bottomNavSlot) {

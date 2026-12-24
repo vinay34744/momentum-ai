@@ -35,6 +35,7 @@ const STATIC_ASSETS = [
     './js/navigation.js',
     './js/focus.js',
     './js/recovery.js',
+    './js/coach.js',
     './manifest.json',
     './assets/icon-192.png',
     './assets/icon-512.png'
@@ -75,6 +76,8 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
+    // Never cache live API routes
+    if (url.pathname.startsWith('/api/')) return;
 
     const isHtmlRequest =
         event.request.mode === 'navigate' ||

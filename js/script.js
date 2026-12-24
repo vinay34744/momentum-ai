@@ -1815,6 +1815,9 @@ function checkOnboardingState() {
         if (landingView) landingView.classList.add('hidden');
         if (onboardingView) onboardingView.classList.add('hidden');
         if (appShell) appShell.classList.remove('hidden');
+        if (document.body && document.getElementById('shared-sidebar-slot')) {
+            document.body.classList.add('has-sidebar');
+        }
 
         if (badgeUser) badgeUser.classList.remove('hidden');
         if (badgeUserName) badgeUserName.textContent = appState.profile.name || "User";
@@ -1827,6 +1830,9 @@ function checkOnboardingState() {
         if (landingView) landingView.classList.remove('hidden');
         if (onboardingView) onboardingView.classList.add('hidden');
         if (appShell) appShell.classList.add('hidden');
+        if (document.body && landingView) {
+            document.body.classList.remove('has-sidebar');
+        }
 
         if (badgeUser) badgeUser.classList.add('hidden');
         if (btnHeaderCta) btnHeaderCta.classList.remove('hidden');

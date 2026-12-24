@@ -190,40 +190,52 @@
                                 <h1 class="heading-display" id="dash-greeting">Good morning</h1>
                                 <p class="text-secondary text-small mt-xs">Your daily plan at a glance.</p>
                             </div>
-                            <span class="date-pill" id="dash-current-date">Today</span>
+                            <span class="date-pill">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                <span id="dash-current-date">Today</span>
+                            </span>
                         </div>
 
                         <!-- A. CLEAN WELCOME EXPERIENCE (Shown when user has 0 records) -->
                         <div id="dash-welcome-empty" class="hidden">
                             <section class="welcome-hero-card section-spacing">
                                 <h2 class="heading-heading mb-xs">Welcome to your clean study workspace</h2>
-                                <p class="text-secondary text-small mb-lg" style="max-width:500px;margin-inline:auto;">
-                                    Start by adding one task for today, setting up your subjects, or adding your weekly classes. Your progress will update automatically as you study.
+                                <p class="text-secondary text-small mb-lg" style="max-width:580px;margin-inline:auto;">
+                                    Start by adding your first task for today, setting up your subjects, or building your weekly timetable. Your progress updates automatically as you study.
                                 </p>
-                                <form id="welcome-quick-add-form" class="quick-add-bar" style="max-width:620px;margin:0 auto;">
-                                    <label for="welcome-quick-title" class="sr-only">Add your first task</label>
-                                    <input id="welcome-quick-title" type="text" class="form-input" placeholder="Add your first task for today (e.g. Read Chapter 1)" maxlength="100" required>
-                                    <select id="welcome-quick-category" class="form-select" aria-label="Category">
-                                        <option value="Study">Study</option>
-                                        <option value="Personal">Personal</option>
-                                        <option value="Project">Project</option>
-                                    </select>
-                                    <select id="welcome-quick-priority" class="form-select" aria-label="Priority">
-                                        <option value="medium">Medium</option>
-                                        <option value="high">High</option>
-                                        <option value="low">Low</option>
-                                    </select>
+                                <form id="welcome-quick-add-form" class="quick-add-bar" style="max-width:840px;width:100%;margin:0 auto;">
+                                    <div class="quick-add-field quick-add-field-grow">
+                                        <label for="welcome-quick-title" class="quick-add-label">Today's Task</label>
+                                        <input id="welcome-quick-title" type="text" class="form-input" placeholder="e.g., Read Chapter 4 of Biology" maxlength="100" required>
+                                    </div>
+                                    <div class="quick-add-field quick-add-field-select">
+                                        <label for="welcome-quick-category" class="quick-add-label">Category</label>
+                                        <select id="welcome-quick-category" class="form-select" aria-label="Task Category">
+                                            <option value="Study">Study</option>
+                                            <option value="Personal">Personal</option>
+                                            <option value="Project">Project</option>
+                                        </select>
+                                    </div>
+                                    <div class="quick-add-field quick-add-field-select">
+                                        <label for="welcome-quick-priority" class="quick-add-label">Priority</label>
+                                        <select id="welcome-quick-priority" class="form-select" aria-label="Task Priority">
+                                            <option value="medium">Medium</option>
+                                            <option value="high">High</option>
+                                            <option value="low">Low</option>
+                                        </select>
+                                    </div>
                                     <button type="submit" class="btn btn-primary">Add Task</button>
                                 </form>
                             </section>
 
-                            <div class="grid grid-3 gap-md">
+                            <div class="quick-actions-grid">
                                 <a href="timetable.html#subjects" class="welcome-action-card">
                                     <span class="welcome-icon-circle" aria-hidden="true">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                                     </span>
                                     <h3 class="heading-subheading">Add your subjects</h3>
                                     <p class="text-secondary text-small">List the subjects and chapters you want to track this term.</p>
+                                    <span class="welcome-action-footer">Open subjects <span class="welcome-action-arrow" aria-hidden="true">&rarr;</span></span>
                                 </a>
                                 <a href="timetable.html" class="welcome-action-card">
                                     <span class="welcome-icon-circle teal" aria-hidden="true">
@@ -231,6 +243,7 @@
                                     </span>
                                     <h3 class="heading-subheading">Set up your timetable</h3>
                                     <p class="text-secondary text-small">Add your weekly classes so you always know what is next.</p>
+                                    <span class="welcome-action-footer">Build timetable <span class="welcome-action-arrow" aria-hidden="true">&rarr;</span></span>
                                 </a>
                                 <a href="focus.html" class="welcome-action-card">
                                     <span class="welcome-icon-circle green" aria-hidden="true">
@@ -238,6 +251,7 @@
                                     </span>
                                     <h3 class="heading-subheading">Start a focus timer</h3>
                                     <p class="text-secondary text-small">Study calmly for 25 minutes without distractions.</p>
+                                    <span class="welcome-action-footer">Open focus timer <span class="welcome-action-arrow" aria-hidden="true">&rarr;</span></span>
                                 </a>
                             </div>
                         </div>
@@ -260,19 +274,27 @@
                             <!-- Quick-Add Task -->
                             <section class="card section-spacing" aria-label="Quick add task">
                                 <form id="dash-quick-add-form" class="quick-add-bar">
-                                    <label for="dash-quick-add-title" class="sr-only">Add a task for today</label>
-                                    <input id="dash-quick-add-title" type="text" class="form-input" placeholder="Add a task for today..." maxlength="100" required>
-                                    <select id="dash-quick-add-category" class="form-select" aria-label="Category">
-                                        <option value="Study">Study</option>
-                                        <option value="Personal">Personal</option>
-                                        <option value="Health">Health</option>
-                                        <option value="Work">Work</option>
-                                    </select>
-                                    <select id="dash-quick-add-priority" class="form-select" aria-label="Priority">
-                                        <option value="medium">Medium</option>
-                                        <option value="high">High</option>
-                                        <option value="low">Low</option>
-                                    </select>
+                                    <div class="quick-add-field quick-add-field-grow">
+                                        <label for="dash-quick-add-title" class="quick-add-label">Today's Task</label>
+                                        <input id="dash-quick-add-title" type="text" class="form-input" placeholder="e.g., Read Chapter 4 of Biology" maxlength="100" required>
+                                    </div>
+                                    <div class="quick-add-field quick-add-field-select">
+                                        <label for="dash-quick-add-category" class="quick-add-label">Category</label>
+                                        <select id="dash-quick-add-category" class="form-select" aria-label="Task Category">
+                                            <option value="Study">Study</option>
+                                            <option value="Personal">Personal</option>
+                                            <option value="Health">Health</option>
+                                            <option value="Work">Work</option>
+                                        </select>
+                                    </div>
+                                    <div class="quick-add-field quick-add-field-select">
+                                        <label for="dash-quick-add-priority" class="quick-add-label">Priority</label>
+                                        <select id="dash-quick-add-priority" class="form-select" aria-label="Task Priority">
+                                            <option value="medium">Medium</option>
+                                            <option value="high">High</option>
+                                            <option value="low">Low</option>
+                                        </select>
+                                    </div>
                                     <button type="submit" class="btn btn-primary">Add Task</button>
                                 </form>
                             </section>

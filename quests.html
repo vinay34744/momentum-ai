@@ -37,21 +37,29 @@
 
                     <section class="card section-spacing" aria-label="Quick add task">
                         <form id="quests-quick-add-form" class="quick-add-bar">
-                            <label for="quests-quick-title" class="sr-only">Task name</label>
-                            <input id="quests-quick-title" type="text" class="form-input" placeholder="Add a task for today..." maxlength="100" required>
-                            <select id="quests-quick-cat" class="form-select" aria-label="Category">
-                                <option value="Study">Study</option>
-                                <option value="Personal">Personal</option>
-                                <option value="Project">Project</option>
-                                <option value="Health">Health</option>
-                                <option value="Work">Work</option>
-                            </select>
-                            <select id="quests-quick-pri" class="form-select" aria-label="Priority">
-                                <option value="medium">Medium</option>
-                                <option value="high">High</option>
-                                <option value="low">Low</option>
-                            </select>
-                            <button type="submit" class="btn btn-primary">Add</button>
+                            <div class="quick-add-field quick-add-field-grow">
+                                <label for="quests-quick-title" class="quick-add-label">Today's Task</label>
+                                <input id="quests-quick-title" type="text" class="form-input" placeholder="e.g., Read Chapter 4 of Biology" maxlength="100" required>
+                            </div>
+                            <div class="quick-add-field quick-add-field-select">
+                                <label for="quests-quick-cat" class="quick-add-label">Category</label>
+                                <select id="quests-quick-cat" class="form-select" aria-label="Task Category">
+                                    <option value="Study">Study</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Project">Project</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Work">Work</option>
+                                </select>
+                            </div>
+                            <div class="quick-add-field quick-add-field-select">
+                                <label for="quests-quick-pri" class="quick-add-label">Priority</label>
+                                <select id="quests-quick-pri" class="form-select" aria-label="Task Priority">
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Task</button>
                         </form>
                     </section>
 
