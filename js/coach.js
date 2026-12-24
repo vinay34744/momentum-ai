@@ -1,7 +1,10 @@
 /**
  * Momentum AI — AI Study Coach Chatbot Controller (js/coach.js)
  * Connects to POST /api/chat (Vercel serverless Gemini endpoint) without exposing any API keys.
- * Supports Markdown + code block Copy buttons, study modes, localStorage persistence, and graceful retries.
+ *
+ * LOCAL TESTING NOTE:
+ * `/api/chat` is a Vercel Serverless Function. It works on your live Vercel deployment
+ * or locally via `vercel dev`, and will NOT execute on a plain static server like `python3 -m http.server`.
  */
 
 'use strict';
@@ -230,6 +233,12 @@ async function sendCoachMessage(rawPrompt) {
     const text = String(rawPrompt || '').trim();
     if (!text || coachChatState.isGenerating) return;
 
+    // Capture prior conversation turns BEFORE appending the current user message
+    const history = coachChatState.messages
+        .filter((m) => !m.isError)
+        .slice(-10)
+        .map((m) => ({ role: m.role, content: m.content }));
+
     coachChatState.messages.push({
         role: 'user',
         content: text,
@@ -241,29 +250,37 @@ async function sendCoachMessage(rawPrompt) {
     renderCoachChat();
 
     const learningLevel = (appState && appState.profile && appState.profile.learningLevel) || 'Intermediate';
-    const payloadMessages = coachChatState.messages
-        .filter((m) => !m.isError)
-        .slice(-12)
-        .map((m) => ({ role: m.role, content: m.content }));
 
     try {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                messages: payloadMessages,
-                studyMode: coachChatState.studyMode,
-                learningLevel
+                message: text,
+                mode: coachChatState.studyMode,
+                learningLevel,
+                history
             })
         });
 
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok || !data.reply) {
-            const errMsg = data.error || (
-                response.status === 404
-                    ? 'The /api/chat serverless endpoint is not active on this static server. Deploy to Vercel with GEMINI_API_KEY (or run `vercel dev`), or use the local study guide below.'
-                    : 'The AI Coach could not respond right now. Please try again.'
-            );
+        const rawText = await response.text();
+        let data = null;
+        try {
+            data = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+            data = null;
+        }
+
+        if (!response.ok || !data || !data.reply) {
+            let errMsg = data && data.error ? data.error : '';
+            if (!errMsg) {
+                if (response.status === 404 || response.status === 501) {
+                    errMsg = `HTTP ${response.status}: /api/chat is not running here. Deploy on Vercel or run "vercel dev" locally (plain static servers like python3 -m http.server cannot execute serverless functions).`;
+                } else {
+                    const snippet = rawText ? rawText.replace(/<[^>]+>/g, ' ').trim().slice(0, 180) : '';
+                    errMsg = `HTTP ${response.status}${snippet ? `: ${snippet}` : ': Failed to get a valid JSON reply from /api/chat.'}`;
+                }
+            }
             throw new Error(errMsg);
         }
 
@@ -275,8 +292,8 @@ async function sendCoachMessage(rawPrompt) {
     } catch (err) {
         const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
         const message = offline
-            ? 'You appear to be offline. Reconnect to use the live AI model, or use the offline Local Study Guide below.'
-            : (err && err.message ? err.message : 'Unable to connect to /api/chat. Please try again.');
+            ? 'You appear to be offline. Reconnect to use the live AI Coach, or use the offline Local Study Guide below.'
+            : (err && err.message ? err.message : 'Unable to connect to /api/chat.');
         coachChatState.lastFailedPrompt = text;
         coachChatState.messages.push({
             role: 'assistant',
